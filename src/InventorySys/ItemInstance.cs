@@ -7,6 +7,7 @@ public class ItemInstance
     public string Prefix {get; set; } = "";
 
     public Dictionary<StatType, float> BonusStats {get;set;} = new();
+    public List<ItemInstance> SocketedGems { get; } = new();
     public string DisplayName => string.IsNullOrEmpty(Prefix) ? ItemDefinition.Name : $"{Prefix} {ItemDefinition.Name}";
 
     public ItemInstance(ItemDefinition definition)
@@ -50,6 +51,11 @@ public class ItemInstance
             float baseValue = ItemDefinition.BaseStats[stat];
             float bonusValue = BonusStats[stat];
             float totalValue = baseValue + bonusValue;
+
+            foreach (var gem in SocketedGems)
+            {
+                totalValue += gem.ItemDefinition.BaseStats[stat];
+            }
 
             stats[stat] = totalValue;
         }

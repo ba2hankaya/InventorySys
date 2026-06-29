@@ -6,7 +6,8 @@ public enum ItemType
     ARMOR,
     WEAPON,
     HELMET,
-    RING
+    RING,
+    GEM
 }
 
 public enum StatType
@@ -85,6 +86,7 @@ public class ItemDefinition
     public string Description {get; set;}
     public Dictionary<StatType, float> BaseStats {get; set;} = new();
     public ItemType ItemType {get; set;}
+    public int MaxGemSocketCount { get; set; }
     [JsonConverter(typeof(TwoDimensionalIntArrayConverter))]
     public int[,] Shape {get; set;}
     public ItemDefinition()

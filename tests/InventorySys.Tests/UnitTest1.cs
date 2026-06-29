@@ -597,6 +597,90 @@ public class UnitTest1
     }
 
     [Fact]
+    public void Stash_ItemsCanBeMovedToInventoryAndBackWithoutAffectingStatsUntilEquipped()
+    {
+        ItemDefinition weaponDefinition = new()
+        {
+            Id = "test_weapon",
+            Name = "Test Weapon",
+            Description = "A test weapon",
+            ItemType = ItemType.WEAPON,
+            Shape = new int[,] { { 1 } },
+            MaxGemSocketCount = 1
+        };
+        weaponDefinition.BaseStats[StatType.ATK_FLAT] = 10f;
+
+        ItemInstance weapon = new(weaponDefinition);
+        Inventory inventory = new(3, 3);
+        Player player = new();
+        inventory.AttachPlayer(player);
+
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 0f));
+
+        player.Stash.Add(weapon);
+        Assert.True(player.Stash.Contains(weapon));
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 0f));
+
+        bool movedToInventory = player.Stash.MoveToInventory(weapon, inventory, 0, 0, out ItemInstance? displaced);
+
+        Assert.True(movedToInventory);
+        Assert.Null(displaced);
+        Assert.False(player.Stash.Contains(weapon));
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 10f));
+
+        bool movedToStash = inventory.MoveItemToStash(weapon, player.Stash);
+
+        Assert.True(movedToStash);
+        Assert.True(player.Stash.Contains(weapon));
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 0f));
+    }
+
+    [Fact]
+    public void Inventory_GemsCanBeAppliedToItemsAndIncreaseTheirStats()
+    {
+        ItemDefinition weaponDefinition = new()
+        {
+            Id = "test_weapon",
+            Name = "Test Weapon",
+            Description = "A test weapon",
+            ItemType = ItemType.WEAPON,
+            Shape = new int[,] { { 1 } },
+            MaxGemSocketCount = 2
+        };
+        weaponDefinition.BaseStats[StatType.ATK_FLAT] = 10f;
+
+        ItemDefinition gemDefinition = new()
+        {
+            Id = "test_gem",
+            Name = "Test Gem",
+            Description = "A test gem",
+            ItemType = ItemType.GEM,
+            Shape = new int[,] { { 1 } }
+        };
+        gemDefinition.BaseStats[StatType.ATK_FLAT] = 3f;
+        gemDefinition.BaseStats[StatType.HP_FLAT] = 2f;
+
+        ItemInstance weapon = new(weaponDefinition);
+        ItemInstance gem = new(gemDefinition);
+        Inventory inventory = new(3, 3);
+        Player player = new();
+        inventory.AttachPlayer(player);
+
+        inventory.Insert(weapon, 0, 0, out _);
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 10f));
+
+        bool applied = inventory.ApplyGemToItem(weapon, gem);
+
+        Assert.True(applied);
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 13f), (StatType.HP_FLAT, 2f));
+
+        bool removed = inventory.RemoveGemFromItem(weapon, gem);
+
+        Assert.True(removed);
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 10f), (StatType.HP_FLAT, 0f));
+    }
+
+    [Fact]
     public void Inventory_PlayerStatsUpdateWhenItemsAreAddedAndRemoved()
     {
         string filePath = CreateJsonFile();

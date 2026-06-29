@@ -1,6 +1,7 @@
 public class Player
 {
     public Dictionary<StatType, float> Stats { get; } = new();
+    public Stash Stash { get; } = new();
 
     public Player()
     {

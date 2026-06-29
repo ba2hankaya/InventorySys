@@ -87,6 +87,62 @@ public class Inventory
         return false;
     }
 
+    public bool MoveItemToStash(ItemInstance instance, Stash stash)
+    {
+        if (stash is null || instance is null)
+        {
+            return false;
+        }
+
+        bool removed = RemoveItem(instance, out _);
+        if (!removed)
+        {
+            return false;
+        }
+
+        stash.Add(instance);
+        RecalculatePlayerStats();
+        return true;
+    }
+
+    public bool ApplyGemToItem(ItemInstance item, ItemInstance gem)
+    {
+        if (item is null || gem is null || gem.ItemDefinition.ItemType != ItemType.GEM)
+        {
+            return false;
+        }
+
+        if (!IsItemPlaced(item) || item.SocketedGems.Count >= item.ItemDefinition.MaxGemSocketCount)
+        {
+            return false;
+        }
+
+        if (item.SocketedGems.Contains(gem))
+        {
+            return false;
+        }
+
+        item.SocketedGems.Add(gem);
+        RecalculatePlayerStats();
+        return true;
+    }
+
+    public bool RemoveGemFromItem(ItemInstance item, ItemInstance gem)
+    {
+        if (item is null || gem is null)
+        {
+            return false;
+        }
+
+        bool removed = item.SocketedGems.Remove(gem);
+        if (removed)
+        {
+            RecalculatePlayerStats();
+        }
+
+        return removed;
+    }
+
     public bool MatchesLayout(IReadOnlyList<IReadOnlyList<int>> expectedLayout, IReadOnlyDictionary<int, ItemInstance> expectedItems)
     {
         if (expectedLayout.Count != _inventory.Count)
@@ -129,6 +185,19 @@ public class Inventory
         }
 
         return true;
+    }
+
+    private bool IsItemPlaced(ItemInstance item)
+    {
+        foreach (var row in _inventory)
+        {
+            if (row.Contains(item))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void RecalculatePlayerStats()

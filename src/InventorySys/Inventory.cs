@@ -1,0 +1,212 @@
+public class Inventory
+{
+    private struct Coordinate
+    {
+        public int x;
+        public int y;
+    }
+    public List<List<ItemInstance>> _inventory {get; private set;}
+    private Player? _player;
+
+    public Inventory(int size_x, int size_y)
+    {
+        _inventory = new List<List<ItemInstance>>(size_y);
+        for(int i = 0; i < size_y; i++)
+        {
+            _inventory.Add([.. Enumerable.Repeat(ItemInstance.EMPTY_SLOT, size_x)]);
+        }
+    }
+
+    public void AttachPlayer(Player player)
+    {
+        _player = player;
+        RecalculatePlayerStats();
+    }
+
+    public int Insert(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem)
+    {
+        displacedItem = null;
+        int[,] shape = instance.GetShape();
+        int shapeRowCount = shape.GetLength(0);
+        int shapeColCount = shape.GetLength(1);
+
+        if(shapeRowCount + pos_y > _inventory.Count || shapeColCount + pos_x > _inventory[0].Count)
+        {
+            return -1;
+        }
+
+        List<ItemInstance> coinciding = GetCoincidingItems(instance, pos_x, pos_y, out var count);
+        List<Coordinate> coordinates = GetOverlappingCoordinates(instance, pos_x, pos_y);
+
+        switch (count)
+        {
+            case 0:
+                foreach(var coordinate in coordinates)
+                {
+                    _inventory[coordinate.y][coordinate.x] = instance;
+                }
+                RecalculatePlayerStats();
+                return 0;
+
+            case 1:
+                foreach(var coordinate in coordinates)
+                {
+                    _inventory[coordinate.y][coordinate.x] = instance;
+                    displacedItem = coinciding.FirstOrDefault();
+                }
+                RecalculatePlayerStats();
+                return 1;
+
+            default:
+                return 2;
+        }
+    }
+
+    public bool RemoveItem(ItemInstance instance, out ItemInstance? removedItem)
+    {
+        removedItem = null;
+
+        for (int row = 0; row < _inventory.Count; row++)
+        {
+            for (int col = 0; col < _inventory[row].Count; col++)
+            {
+                if (ReferenceEquals(_inventory[row][col], instance))
+                {
+                    _inventory[row][col] = ItemInstance.EMPTY_SLOT;
+                    removedItem = instance;
+                }
+            }
+        }
+
+        if (removedItem is not null)
+        {
+            RecalculatePlayerStats();
+            return true;
+        }
+
+        return false;
+    }
+
+    public bool MatchesLayout(IReadOnlyList<IReadOnlyList<int>> expectedLayout, IReadOnlyDictionary<int, ItemInstance> expectedItems)
+    {
+        if (expectedLayout.Count != _inventory.Count)
+        {
+            return false;
+        }
+
+        for (int row = 0; row < expectedLayout.Count; row++)
+        {
+            if (expectedLayout[row].Count != _inventory[row].Count)
+            {
+                return false;
+            }
+
+            for (int col = 0; col < expectedLayout[row].Count; col++)
+            {
+                int expectedToken = expectedLayout[row][col];
+                ItemInstance actualItem = _inventory[row][col];
+
+                if (expectedToken == 0)
+                {
+                    if (!ReferenceEquals(actualItem, ItemInstance.EMPTY_SLOT))
+                    {
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (!expectedItems.TryGetValue(expectedToken, out ItemInstance? expectedItem))
+                {
+                    return false;
+                }
+
+                if (!ReferenceEquals(actualItem, expectedItem))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private void RecalculatePlayerStats()
+    {
+        if (_player is null)
+        {
+            return;
+        }
+
+        foreach (StatType stat in Enum.GetValues(typeof(StatType)))
+        {
+            _player.Stats[stat] = 0f;
+        }
+
+        HashSet<ItemInstance> processedItems = new();
+
+        foreach (var row in _inventory)
+        {
+            foreach (var item in row)
+            {
+                if (ReferenceEquals(item, ItemInstance.EMPTY_SLOT) || !processedItems.Add(item))
+                {
+                    continue;
+                }
+
+                foreach (var stat in item.GetStats())
+                {
+                    _player.Stats[stat.Key] += stat.Value;
+                }
+            }
+        }
+    }
+
+    private List<ItemInstance> GetCoincidingItems(ItemInstance instance, int pos_x, int pos_y, out int count)
+    {
+        HashSet<ItemInstance> set = new();
+        List<Coordinate> coordinates = GetOverlappingCoordinates(instance, pos_x, pos_y);
+
+        foreach(Coordinate coordinate in coordinates)
+        {
+
+            ItemInstance instance_at_cur_pos = _inventory[coordinate.y][coordinate.x];
+            if (instance_at_cur_pos != ItemInstance.EMPTY_SLOT)
+            {
+                if(!set.Contains(instance_at_cur_pos))
+                {
+                    set.Add(instance_at_cur_pos);
+                }
+            }
+        }
+
+        count = set.Count;
+        return set.ToList();
+    }
+
+    private List<Coordinate> GetOverlappingCoordinates(ItemInstance instance, int pos_x, int pos_y)
+    {
+        List<Coordinate> toReturn = new();
+        int[,] shape = instance.GetShape();
+        int shapeRowCount = shape.GetLength(0);
+        int shapeColCount = shape.GetLength(1);
+
+        for(int row = 0; row < shapeRowCount; row++)
+        {
+            for(int col = 0; col < shapeColCount; col++)
+            {
+                if (shape[row, col] == 0)
+                {
+                    continue;
+                }
+                else
+                {
+                    toReturn.Add(new Coordinate{x=pos_x + col , y=pos_y + row});
+                }
+            }
+        }
+
+        return toReturn;
+    }
+
+}

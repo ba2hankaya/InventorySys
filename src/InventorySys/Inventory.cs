@@ -1,11 +1,16 @@
 public class Inventory
 {
+    // Coordinates are stored as simple x/y pairs because the inventory is a grid of slots.
     private struct Coordinate
     {
         public int x;
         public int y;
     }
+
+    // The backing grid stores the placed items by row and column.
     public List<List<ItemInstance>> _inventory {get; private set;}
+
+    // When present, the player receives stat updates from the items currently placed in the inventory.
     private Player? _player;
 
     public Inventory(int size_x, int size_y)
@@ -19,6 +24,7 @@ public class Inventory
 
     public void AttachPlayer(Player player)
     {
+        // Linking a player to the inventory allows stats to be recomputed whenever the equipped set changes.
         _player = player;
         RecalculatePlayerStats();
     }
@@ -64,6 +70,7 @@ public class Inventory
 
     public bool RemoveItem(ItemInstance instance, out ItemInstance? removedItem)
     {
+        // Removing an item clears every matching slot and then updates the player's stat sheet.
         removedItem = null;
 
         for (int row = 0; row < _inventory.Count; row++)
@@ -89,6 +96,7 @@ public class Inventory
 
     public bool MoveItemToStash(ItemInstance instance, Stash stash)
     {
+        // Moving an item to the stash removes it from the active equipment layout and stores it away safely.
         if (stash is null || instance is null)
         {
             return false;
@@ -107,6 +115,7 @@ public class Inventory
 
     public bool ApplyGemToItem(ItemInstance item, ItemInstance gem)
     {
+        // Gems only work when attached to an item that is currently equipped and still has open socket space.
         if (item is null || gem is null || gem.ItemDefinition.ItemType != ItemType.GEM)
         {
             return false;
@@ -129,6 +138,7 @@ public class Inventory
 
     public bool RemoveGemFromItem(ItemInstance item, ItemInstance gem)
     {
+        // Gem removal should immediately remove the stat bonus from the item and the player.
         if (item is null || gem is null)
         {
             return false;
@@ -145,6 +155,7 @@ public class Inventory
 
     public bool MatchesLayout(IReadOnlyList<IReadOnlyList<int>> expectedLayout, IReadOnlyDictionary<int, ItemInstance> expectedItems)
     {
+        // This method is used by tests to verify that a placement created the exact grid layout that was intended.
         if (expectedLayout.Count != _inventory.Count)
         {
             return false;
@@ -189,6 +200,7 @@ public class Inventory
 
     private bool IsItemPlaced(ItemInstance item)
     {
+        // A gemstone can only be attached to an item that is currently present in the active inventory grid.
         foreach (var row in _inventory)
         {
             if (row.Contains(item))
@@ -202,6 +214,7 @@ public class Inventory
 
     private void RecalculatePlayerStats()
     {
+        // The player's stat sheet is rebuilt from the currently equipped items and any socketed gems.
         if (_player is null)
         {
             return;
@@ -233,6 +246,7 @@ public class Inventory
 
     private List<ItemInstance> GetCoincidingItems(ItemInstance instance, int pos_x, int pos_y, out int count)
     {
+        // When placing an item, the system detects which existing items would be overlapped so it can report conflicts clearly.
         HashSet<ItemInstance> set = new();
         List<Coordinate> coordinates = GetOverlappingCoordinates(instance, pos_x, pos_y);
 
@@ -255,6 +269,7 @@ public class Inventory
 
     private List<Coordinate> GetOverlappingCoordinates(ItemInstance instance, int pos_x, int pos_y)
     {
+        // The shape of an item determines which cells it occupies, so the overlap logic is derived from that shape.
         List<Coordinate> toReturn = new();
         int[,] shape = instance.GetShape();
         int shapeRowCount = shape.GetLength(0);

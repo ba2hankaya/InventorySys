@@ -2,6 +2,7 @@
 
 public class UnitTest1
 {
+    // This helper writes a temporary JSON dataset to disk so the tests can exercise the database loading flow end to end.
     private static string CreateJsonFile()
     {
         const string json = """
@@ -135,6 +136,7 @@ public class UnitTest1
         return filePath;
     }
 
+    // Helper used by the tests to assert a subset of the player's aggregate stats without repeating the same assertion pattern.
     private static void AssertPlayerStats(Player player, params (StatType StatType, float ExpectedValue)[] expectedStats)
     {
         foreach (var (statType, expectedValue) in expectedStats)

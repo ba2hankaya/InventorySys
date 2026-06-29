@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+// ItemType categorizes items so the system can treat equipment, gems, and other objects differently.
 public enum ItemType
 {
     ARMOR,
@@ -10,6 +11,7 @@ public enum ItemType
     GEM
 }
 
+// StatType enumerates the different numeric attributes that items and gems can contribute to a player.
 public enum StatType
 {
     ATK_FLAT,
@@ -22,6 +24,7 @@ public enum StatType
     CRIT_DAMAGE_PERCENT 
 }
 
+// JSON serialization needs a custom converter because a two-dimensional array is not handled as a primitive type by System.Text.Json.
 public class TwoDimensionalIntArrayConverter : JsonConverter<int[,]>
 {
     public override int[,] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -79,6 +82,7 @@ public class TwoDimensionalIntArrayConverter : JsonConverter<int[,]>
     }
 }
 
+// ItemDefinition holds the static data for an item type, including its base stats, shape, and socket rules.
 public class ItemDefinition
 {
     public string Id {get; set;}
@@ -86,11 +90,13 @@ public class ItemDefinition
     public string Description {get; set;}
     public Dictionary<StatType, float> BaseStats {get; set;} = new();
     public ItemType ItemType {get; set;}
+    // Some items can accept gemstones, and this value controls how many can be attached at once.
     public int MaxGemSocketCount { get; set; }
     [JsonConverter(typeof(TwoDimensionalIntArrayConverter))]
     public int[,] Shape {get; set;}
     public ItemDefinition()
     {
+        // Every stat starts at zero so new definitions are safe to build before values are assigned.
         foreach(StatType stat in Enum.GetValues(typeof(StatType)))
         {
             BaseStats[stat] = 0;

@@ -31,10 +31,10 @@ public class Inventory : GridInventory
         return result;
     }
 
-    public new bool RemoveItem(ItemInstance instance, out ItemInstance? removedItem)
+    public override ItemInstance? RemoveItem(ItemInstance instance)
     {
-        bool removed = base.RemoveItem(instance, out removedItem);
-        if (removed)
+        ItemInstance? removed = base.RemoveItem(instance);
+        if (removed is not null)
         {
             RecalculatePlayerStats();
         }
@@ -50,8 +50,8 @@ public class Inventory : GridInventory
             return false;
         }
 
-        bool removed = RemoveItem(instance, out _);
-        if (!removed)
+        ItemInstance? removed = RemoveItem(instance);
+        if (removed is null)
         {
             return false;
         }
@@ -61,21 +61,7 @@ public class Inventory : GridInventory
         return true;
     }
 
-    protected bool IsItemPlaced(ItemInstance item)
-    {
-        // A gemstone can only be attached to an item that is currently present in the active inventory grid.
-        foreach (var row in _inventory)
-        {
-            if (row.Contains(item))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    protected virtual void RecalculatePlayerStats()
+    protected void RecalculatePlayerStats()
     {
         // The player's stat sheet is rebuilt from the currently equipped items and any socketed gems.
         if (_player is null)

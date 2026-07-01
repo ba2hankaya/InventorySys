@@ -29,9 +29,9 @@ public class GridInventory
         return InsertCore(instance, pos_x, pos_y, out displacedItem);
     }
 
-    public bool RemoveItem(ItemInstance instance, out ItemInstance? removedItem)
+    public virtual ItemInstance? RemoveItem(ItemInstance instance)
     {
-        removedItem = null;
+        ItemInstance? removedItem = null;
 
         for (int row = 0; row < _inventory.Count; row++)
         {
@@ -45,7 +45,7 @@ public class GridInventory
             }
         }
 
-        return removedItem is not null;
+        return removedItem;
     }
 
     protected int InsertCore(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem)
@@ -81,7 +81,7 @@ public class GridInventory
                 return 1;
 
             default:
-                return 2;
+                return -1;
         }
     }
 

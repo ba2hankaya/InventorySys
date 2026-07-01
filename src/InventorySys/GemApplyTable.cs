@@ -2,9 +2,6 @@ public class GemApplyTable
 {
     public GemApplyTableItemSlot ItemInventory { get; }
     public GemApplyTableGemSlot GemInventory { get; }
-
-    private readonly List<ItemInstance> _returnedItems = new();
-    private readonly HashSet<ItemInstance> _appliedGems = new();
     private Player? _player;
 
     public GemApplyTable(int itemSizeX, int itemSizeY, int gemSizeX, int gemSizeY)
@@ -17,32 +14,7 @@ public class GemApplyTable
     {
         _player = player;
     }
-
-    public bool PlaceItem(ItemInstance item, int posX, int posY)
-    {
-        if (item is null)
-        {
-            return false;
-        }
-
-        ItemInventory.RemoveItem(item, out _);
-        int result = ItemInventory.Insert(item, posX, posY, out _);
-        return result >= 0;
-    }
-
-    public bool PlaceGem(ItemInstance gem, int posX, int posY)
-    {
-        if (gem is null || gem.ItemDefinition.ItemType != ItemType.GEM)
-        {
-            return false;
-        }
-
-        GemInventory.RemoveItem(gem, out _);
-        int result = GemInventory.Insert(gem, posX, posY, out _);
-        return result >= 0;
-    }
-
-    public bool ApplyPendingGems()
+    public bool ApplyGem()
     {
         List<ItemInstance> placedItems = ItemInventory._inventory
             .SelectMany(row => row)
@@ -50,38 +22,43 @@ public class GemApplyTable
             .Distinct()
             .ToList();
 
+        if(placedItems.Count > 1)
+        {
+            throw new Exception("Only one item should be present in item slot.");
+        }else if(placedItems.Count < 1)
+        {
+            return false;
+        }
+
         List<ItemInstance> placedGems = GemInventory._inventory
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
             .ToList();
 
-        foreach (var item in placedItems)
+        if(placedGems.Count > 1)
         {
-            foreach (var gem in placedGems)
-            {
-                if (item.SocketedGems.Contains(gem))
-                {
-                    continue;
-                }
-
-                if (item.SocketedGems.Count >= item.ItemDefinition.MaxGemSocketCount)
-                {
-                    continue;
-                }
-
-                item.SocketedGems.Add(gem);
-                _appliedGems.Add(gem);
-            }
+            throw new Exception("Only one gem should be present in item slot.");
+        }else if(placedGems.Count < 1)
+        {
+            return false;
         }
+
+        ItemInstance item = placedItems.First();
+        ItemInstance gem = placedGems.First();
+        if (item.SocketedGems.Count >= item.ItemDefinition.MaxGemSocketCount)
+        {
+            return false;
+        }
+        item.SocketedGems.Add(gem);
+        placedGems.Remove(gem);
+        GemInventory.RemoveItem(gem);
 
         return true;
     }
 
-    public List<ItemInstance> Close()
+    public void Close()
     {
-        _returnedItems.Clear();
-
         // Collect placed items and gems
         List<ItemInstance> placedItems = ItemInventory._inventory
             .SelectMany(row => row)
@@ -102,10 +79,6 @@ public class GemApplyTable
             {
                 _player.Stash.Add(item);
             }
-            else
-            {
-                _returnedItems.Add(item);
-            }
         }
 
         foreach (var gem in placedGems)
@@ -114,25 +87,17 @@ public class GemApplyTable
             {
                 _player.Stash.Add(gem);
             }
-            else
-            {
-                _returnedItems.Add(gem);
-            }
         }
 
         // Clear inventories
         foreach (var item in placedItems)
         {
-            ItemInventory.RemoveItem(item, out _);
+            ItemInventory.RemoveItem(item);
         }
 
         foreach (var gem in placedGems)
         {
-            GemInventory.RemoveItem(gem, out _);
+            GemInventory.RemoveItem(gem);
         }
-
-        _appliedGems.Clear();
-
-        return _returnedItems.Distinct().ToList();
     }
 }

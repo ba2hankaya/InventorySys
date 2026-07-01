@@ -12,6 +12,12 @@ public class GemApplyTableItemSlot : GridInventory
             return -2;
         }
 
+        if(instance.ItemDefinition.ItemType == ItemType.GEM)
+        {
+            displacedItem = null;
+            return -2;
+        }
+
         foreach (var row in _inventory)
         {
             if (row.Any(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT)))

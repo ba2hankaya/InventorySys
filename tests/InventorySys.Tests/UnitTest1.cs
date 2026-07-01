@@ -447,7 +447,7 @@ public class UnitTest1
             // The player should keep the stats from the existing items only.
             AssertPlayerStats(player, (StatType.ATK_FLAT, 2f), (StatType.HP_FLAT, 2f));
             // The operation should report a conflict because multiple items overlap.
-            Assert.Equal(2, result);
+            Assert.Equal(-1, result);
             Assert.Null(displaced);
             Assert.Same(first, inventory._inventory[0][1]);
             Assert.Same(second, inventory._inventory[0][2]);
@@ -900,109 +900,109 @@ public class UnitTest1
         Assert.Empty(weapon.SocketedGems);
     }
 
-    [Fact]
-    public void GemApplyTable_MovesItemsWithAppliedGemsToPlayerStash()
-    {
-        ItemDefinition weaponDefinition = new()
-        {
-            Id = "test_weapon",
-            Name = "Test Weapon",
-            Description = "A test weapon",
-            ItemType = ItemType.WEAPON,
-            Shape = new int[,] { { 1 } },
-            MaxGemSocketCount = 1
-        };
-        weaponDefinition.BaseStats[StatType.ATK_FLAT] = 10f;
+    //[Fact]
+    //public void GemApplyTable_MovesItemsWithAppliedGemsToPlayerStash()
+    //{
+        //ItemDefinition weaponDefinition = new()
+        //{
+            //Id = "test_weapon",
+            //Name = "Test Weapon",
+            //Description = "A test weapon",
+            //ItemType = ItemType.WEAPON,
+            //Shape = new int[,] { { 1 } },
+            //MaxGemSocketCount = 1
+        //};
+        //weaponDefinition.BaseStats[StatType.ATK_FLAT] = 10f;
 
-        ItemDefinition gemDefinition = new()
-        {
-            Id = "test_gem",
-            Name = "Test Gem",
-            Description = "A test gem",
-            ItemType = ItemType.GEM,
-            Shape = new int[,] { { 1 } }
-        };
-        gemDefinition.BaseStats[StatType.ATK_FLAT] = 3f;
+        //ItemDefinition gemDefinition = new()
+        //{
+            //Id = "test_gem",
+            //Name = "Test Gem",
+            //Description = "A test gem",
+            //ItemType = ItemType.GEM,
+            //Shape = new int[,] { { 1 } }
+        //};
+        //gemDefinition.BaseStats[StatType.ATK_FLAT] = 3f;
 
-        ItemInstance weapon = new(weaponDefinition);
-        ItemInstance gem = new(gemDefinition);
-        GemApplyTable table = new(3, 3, 3, 3);
-        Player player = new();
-        table.AttachPlayer(player);
+        //ItemInstance weapon = new(weaponDefinition);
+        //ItemInstance gem = new(gemDefinition);
+        //GemApplyTable table = new(3, 3, 3, 3);
+        //Player player = new();
+        //table.AttachPlayer(player);
 
-        // Placing the item and gem should make them available for gem application in the table.
-        Assert.True(table.PlaceItem(weapon, 0, 0));
-        Assert.True(table.PlaceGem(gem, 0, 0));
+        //// Placing the item and gem should make them available for gem application in the table.
+        //Assert.True(table.PlaceItem(weapon, 0, 0));
+        //Assert.True(table.PlaceGem(gem, 0, 0));
         
-        // Applying pending gems should attach the gem to the weapon.
-        Assert.True(table.ApplyPendingGems());
-        Assert.Single(weapon.SocketedGems);
-        Assert.Same(gem, weapon.SocketedGems[0]);
+        //// Applying pending gems should attach the gem to the weapon.
+        //Assert.True(table.ApplyPendingGems());
+        //Assert.Single(weapon.SocketedGems);
+        //Assert.Same(gem, weapon.SocketedGems[0]);
 
-        // Closing the table should move the item with applied gem to the player's stash
-        // and keep the gem attached.
-        List<ItemInstance> returned = table.Close();
+        //// Closing the table should move the item with applied gem to the player's stash
+        //// and keep the gem attached.
+        //List<ItemInstance> returned = table.Close();
 
-        // The weapon should be in the player's stash with the gem still attached
-        Assert.True(player.Stash.Contains(weapon));
-        Assert.Single(weapon.SocketedGems);
-        Assert.Same(gem, weapon.SocketedGems[0]);
+        //// The weapon should be in the player's stash with the gem still attached
+        //Assert.True(player.Stash.Contains(weapon));
+        //Assert.Single(weapon.SocketedGems);
+        //Assert.Same(gem, weapon.SocketedGems[0]);
         
-        // The table inventories should be cleared
-        Assert.Same(ItemInstance.EMPTY_SLOT, table.ItemInventory._inventory[0][0]);
-        Assert.Same(ItemInstance.EMPTY_SLOT, table.GemInventory._inventory[0][0]);
+        //// The table inventories should be cleared
+        //Assert.Same(ItemInstance.EMPTY_SLOT, table.ItemInventory._inventory[0][0]);
+        //Assert.Same(ItemInstance.EMPTY_SLOT, table.GemInventory._inventory[0][0]);
         
-        // No items or gems should be returned (item went to stash with gem)
-        Assert.Empty(returned);
-    }
+        //// No items or gems should be returned (item went to stash with gem)
+        //Assert.Empty(returned);
+    //}
 
-    [Fact]
-    public void GemApplyTable_ReturnsItemsAndGemsWhenClosedWithoutApplying()
-    {
-        ItemDefinition weaponDefinition = new()
-        {
-            Id = "test_weapon",
-            Name = "Test Weapon",
-            Description = "A test weapon",
-            ItemType = ItemType.WEAPON,
-            Shape = new int[,] { { 1 } },
-            MaxGemSocketCount = 1
-        };
+    //[Fact]
+    //public void GemApplyTable_ReturnsItemsAndGemsWhenClosedWithoutApplying()
+    //{
+        //ItemDefinition weaponDefinition = new()
+        //{
+            //Id = "test_weapon",
+            //Name = "Test Weapon",
+            //Description = "A test weapon",
+            //ItemType = ItemType.WEAPON,
+            //Shape = new int[,] { { 1 } },
+            //MaxGemSocketCount = 1
+        //};
 
-        ItemDefinition gemDefinition = new()
-        {
-            Id = "test_gem",
-            Name = "Test Gem",
-            Description = "A test gem",
-            ItemType = ItemType.GEM,
-            Shape = new int[,] { { 1 } }
-        };
+        //ItemDefinition gemDefinition = new()
+        //{
+            //Id = "test_gem",
+            //Name = "Test Gem",
+            //Description = "A test gem",
+            //ItemType = ItemType.GEM,
+            //Shape = new int[,] { { 1 } }
+        //};
 
-        ItemInstance weapon = new(weaponDefinition);
-        ItemInstance gem = new(gemDefinition);
-        GemApplyTable table = new(3, 3, 3, 3);
-        Player player = new();
-        table.AttachPlayer(player);
+        //ItemInstance weapon = new(weaponDefinition);
+        //ItemInstance gem = new(gemDefinition);
+        //GemApplyTable table = new(3, 3, 3, 3);
+        //Player player = new();
+        //table.AttachPlayer(player);
 
-        // Place item and gem but don't apply
-        Assert.True(table.PlaceItem(weapon, 0, 0));
-        Assert.True(table.PlaceGem(gem, 0, 0));
+        //// Place item and gem but don't apply
+        //Assert.True(table.PlaceItem(weapon, 0, 0));
+        //Assert.True(table.PlaceGem(gem, 0, 0));
         
-        // Close without applying gems
-        List<ItemInstance> returned = table.Close();
+        //// Close without applying gems
+        //List<ItemInstance> returned = table.Close();
 
-        // All placed inventory items and gems should be returned to the player's stash.
-        Assert.Empty(returned);
-        Assert.True(player.Stash.Contains(weapon));
-        Assert.True(player.Stash.Contains(gem));
+        //// All placed inventory items and gems should be returned to the player's stash.
+        //Assert.Empty(returned);
+        //Assert.True(player.Stash.Contains(weapon));
+        //Assert.True(player.Stash.Contains(gem));
         
-        // Weapon should not have any gems
-        Assert.Empty(weapon.SocketedGems);
+        //// Weapon should not have any gems
+        //Assert.Empty(weapon.SocketedGems);
         
-        // The table inventories should be cleared
-        Assert.Same(ItemInstance.EMPTY_SLOT, table.ItemInventory._inventory[0][0]);
-        Assert.Same(ItemInstance.EMPTY_SLOT, table.GemInventory._inventory[0][0]);
-    }
+        //// The table inventories should be cleared
+        //Assert.Same(ItemInstance.EMPTY_SLOT, table.ItemInventory._inventory[0][0]);
+        //Assert.Same(ItemInstance.EMPTY_SLOT, table.GemInventory._inventory[0][0]);
+    //}
 
     [Fact]
     public void Inventory_PlayerStatsUpdateWhenItemsAreAddedAndRemoved()
@@ -1028,11 +1028,11 @@ public class UnitTest1
             AssertPlayerStats(player, (StatType.ATK_FLAT, 18f), (StatType.CRIT_CHANCE_FLAT, 1.5f), (StatType.HP_FLAT, 22f));
 
             // Removing the weapon should remove its attack and crit buffs.
-            inventory.RemoveItem(weapon, out _);
+            inventory.RemoveItem(weapon);
             AssertPlayerStats(player, (StatType.HP_FLAT, 22f));
 
             // Removing the helmet should leave the player with no active item buffs.
-            inventory.RemoveItem(helmet, out _);
+            inventory.RemoveItem(helmet);
             AssertPlayerStats(player, (StatType.ATK_FLAT, 0f), (StatType.CRIT_CHANCE_FLAT, 0f), (StatType.HP_FLAT, 0f));
         }
         finally

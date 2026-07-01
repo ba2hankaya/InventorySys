@@ -1,13 +1,13 @@
 public class GemApplyTable
 {
-    public GemApplyTableItemSlot ItemInventory { get; }
-    public GemApplyTableGemSlot GemInventory { get; }
+    public GemApplyTableItemSlot ItemSlot { get; }
+    public GemApplyTableGemSlot GemSlot { get; }
     private Player? _player;
 
     public GemApplyTable(int itemSizeX, int itemSizeY, int gemSizeX, int gemSizeY)
     {
-        ItemInventory = new GemApplyTableItemSlot(itemSizeX, itemSizeY);
-        GemInventory = new GemApplyTableGemSlot(gemSizeX, gemSizeY);
+        ItemSlot = new GemApplyTableItemSlot(itemSizeX, itemSizeY);
+        GemSlot = new GemApplyTableGemSlot(gemSizeX, gemSizeY);
     }
 
     public void AttachPlayer(Player player)
@@ -16,7 +16,7 @@ public class GemApplyTable
     }
     public bool ApplyGem()
     {
-        List<ItemInstance> placedItems = ItemInventory._inventory
+        List<ItemInstance> placedItems = ItemSlot._inventory
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
@@ -30,7 +30,7 @@ public class GemApplyTable
             return false;
         }
 
-        List<ItemInstance> placedGems = GemInventory._inventory
+        List<ItemInstance> placedGems = GemSlot._inventory
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
@@ -52,7 +52,7 @@ public class GemApplyTable
         }
         item.SocketedGems.Add(gem);
         placedGems.Remove(gem);
-        GemInventory.RemoveItem(gem);
+        GemSlot.RemoveItem(gem);
 
         return true;
     }
@@ -60,13 +60,13 @@ public class GemApplyTable
     public void Close()
     {
         // Collect placed items and gems
-        List<ItemInstance> placedItems = ItemInventory._inventory
+        List<ItemInstance> placedItems = ItemSlot._inventory
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
             .ToList();
 
-        List<ItemInstance> placedGems = GemInventory._inventory
+        List<ItemInstance> placedGems = GemSlot._inventory
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
@@ -92,12 +92,12 @@ public class GemApplyTable
         // Clear inventories
         foreach (var item in placedItems)
         {
-            ItemInventory.RemoveItem(item);
+            ItemSlot.RemoveItem(item);
         }
 
         foreach (var gem in placedGems)
         {
-            GemInventory.RemoveItem(gem);
+            GemSlot.RemoveItem(gem);
         }
     }
 }

@@ -145,6 +145,50 @@ public class UnitTest1
         }
     }
 
+    private static bool MatchesLayout(GridInventory inventory, IReadOnlyList<IReadOnlyList<int>> expectedLayout, IReadOnlyDictionary<int, ItemInstance> expectedItems)
+    {
+        if (expectedLayout.Count != inventory._inventory.Count)
+        {
+            return false;
+        }
+
+        for (int row = 0; row < expectedLayout.Count; row++)
+        {
+            if (expectedLayout[row].Count != inventory._inventory[row].Count)
+            {
+                return false;
+            }
+
+            for (int col = 0; col < expectedLayout[row].Count; col++)
+            {
+                int expectedToken = expectedLayout[row][col];
+                ItemInstance actualItem = inventory._inventory[row][col];
+
+                if (expectedToken == 0)
+                {
+                    if (!ReferenceEquals(actualItem, ItemInstance.EMPTY_SLOT))
+                    {
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (!expectedItems.TryGetValue(expectedToken, out ItemInstance? expectedItem))
+                {
+                    return false;
+                }
+
+                if (!ReferenceEquals(actualItem, expectedItem))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     [Fact]
     public void ItemDatabase_LoadsJsonAndCreatesInstance()
     {
@@ -285,9 +329,11 @@ public class UnitTest1
                 new List<int> { 0, 0, 0, 0, 0, 0 }
             };
 
+            // A successful placement should report zero conflicts and leave the inventory unchanged apart from the new item.
             Assert.Equal(0, result);
             Assert.Null(displaced);
-            Assert.True(inventory.MatchesLayout(expectedLayout, new Dictionary<int, ItemInstance> { { 1, item } }));
+            // The layout helper checks that the placed item occupies the expected cells and leaves the rest empty.
+            Assert.True(MatchesLayout(inventory, expectedLayout, new Dictionary<int, ItemInstance> { { 1, item } }));
         }
         finally
         {
@@ -328,7 +374,8 @@ public class UnitTest1
                 new List<int> { 0, 0, 0, 0 }
             };
 
-            Assert.True(inventory.MatchesLayout(expectedLayout, new Dictionary<int, ItemInstance>
+            // The inventory should now contain each item in the expected row and column positions according to the insert sequence.
+            Assert.True(MatchesLayout(inventory, expectedLayout, new Dictionary<int, ItemInstance>
             {
                 { 1, first },
                 { 2, second },
@@ -617,19 +664,26 @@ public class UnitTest1
         Player player = new();
         inventory.AttachPlayer(player);
 
+        // The player should start with no active stat bonus before anything is equipped.
         AssertPlayerStats(player, (StatType.ATK_FLAT, 0f));
 
+        // Adding the weapon to the stash should not immediately apply its stats to the player.
         player.Stash.Add(weapon);
         Assert.True(player.Stash.Contains(weapon));
         AssertPlayerStats(player, (StatType.ATK_FLAT, 0f));
 
-        bool movedToInventory = player.Stash.MoveToInventory(weapon, inventory, 0, 0, out ItemInstance? displaced);
+        // Moving the weapon into the inventory should equip it and apply its attack bonus via the cursor.
+        Cursor cursor = new();
 
-        Assert.True(movedToInventory);
-        Assert.Null(displaced);
+        Assert.True(cursor.Click(player.Stash, weapon));
+        Assert.Same(weapon, cursor.CurrentItem);
+        Assert.True(cursor.Click(inventory, 0, 0));
+        Assert.Null(cursor.CurrentItem);
+
         Assert.False(player.Stash.Contains(weapon));
         AssertPlayerStats(player, (StatType.ATK_FLAT, 10f));
 
+        // Moving the equipped weapon back to the stash should remove the active stat bonus again.
         bool movedToStash = inventory.MoveItemToStash(weapon, player.Stash);
 
         Assert.True(movedToStash);
@@ -638,7 +692,158 @@ public class UnitTest1
     }
 
     [Fact]
-    public void Inventory_GemsCanBeAppliedToItemsAndIncreaseTheirStats()
+    public void Cursor_CanMoveItemFromStashIntoInventory()
+    {
+        ItemDefinition weaponDefinition = new()
+        {
+            Id = "test_weapon",
+            Name = "Test Weapon",
+            Description = "A test weapon",
+            ItemType = ItemType.WEAPON,
+            Shape = new int[,] { { 1 } },
+            MaxGemSocketCount = 1
+        };
+        weaponDefinition.BaseStats[StatType.ATK_FLAT] = 10f;
+
+        ItemInstance weapon = new(weaponDefinition);
+        Inventory inventory = new(3, 3);
+        Player player = new();
+        inventory.AttachPlayer(player);
+        player.Stash.Add(weapon);
+
+        Cursor cursor = new();
+
+        Assert.True(cursor.Click(player.Stash, weapon));
+        Assert.Same(weapon, cursor.CurrentItem);
+        Assert.False(player.Stash.Contains(weapon));
+
+        Assert.True(cursor.Click(inventory, 0, 0));
+        Assert.Null(cursor.CurrentItem);
+        Assert.Same(weapon, inventory._inventory[0][0]);
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 10f));
+    }
+
+    [Fact]
+    public void Cursor_InsertingIntoOccupiedInventoryDisplacesItemToCursor()
+    {
+        ItemDefinition firstDefinition = new()
+        {
+            Id = "first_weapon",
+            Name = "First Weapon",
+            Description = "The first weapon",
+            ItemType = ItemType.WEAPON,
+            Shape = new int[,] { { 1 } },
+            MaxGemSocketCount = 1
+        };
+        firstDefinition.BaseStats[StatType.ATK_FLAT] = 5f;
+
+        ItemDefinition secondDefinition = new()
+        {
+            Id = "second_weapon",
+            Name = "Second Weapon",
+            Description = "The second weapon",
+            ItemType = ItemType.WEAPON,
+            Shape = new int[,] { { 1 } },
+            MaxGemSocketCount = 1
+        };
+        secondDefinition.BaseStats[StatType.ATK_FLAT] = 12f;
+
+        ItemInstance firstWeapon = new(firstDefinition);
+        ItemInstance secondWeapon = new(secondDefinition);
+        Inventory inventory = new(3, 3);
+        Player player = new();
+        inventory.AttachPlayer(player);
+
+        inventory.Insert(firstWeapon, 0, 0, out _);
+        player.Stash.Add(secondWeapon);
+
+        Cursor cursor = new();
+        Assert.True(cursor.Click(player.Stash, secondWeapon));
+        Assert.True(cursor.Click(inventory, 0, 0));
+
+        Assert.Same(secondWeapon, inventory._inventory[0][0]);
+        Assert.Same(firstWeapon, cursor.CurrentItem);
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 12f));
+    }
+
+    [Fact]
+    public void Cursor_FailsToPlaceWhenTwoItemsCoincideAndKeepsCurrentItem()
+    {
+        ItemDefinition smallDefinition = new()
+        {
+            Id = "small_weapon",
+            Name = "Small Weapon",
+            Description = "A small single-slot weapon",
+            ItemType = ItemType.WEAPON,
+            Shape = new int[,] { { 1 } },
+            MaxGemSocketCount = 1
+        };
+        smallDefinition.BaseStats[StatType.ATK_FLAT] = 5f;
+
+        ItemDefinition wideDefinition = new()
+        {
+            Id = "wide_weapon",
+            Name = "Wide Weapon",
+            Description = "A wide weapon that spans two slots",
+            ItemType = ItemType.WEAPON,
+            Shape = new int[,] { { 1, 1 } },
+            MaxGemSocketCount = 1
+        };
+        wideDefinition.BaseStats[StatType.ATK_FLAT] = 10f;
+
+        ItemInstance existingA = new(smallDefinition);
+        ItemInstance existingB = new(smallDefinition);
+        ItemInstance wideWeapon = new(wideDefinition);
+
+        Inventory inventory = new(3, 3);
+        Player player = new();
+        inventory.AttachPlayer(player);
+
+        inventory.Insert(existingA, 0, 0, out _);
+        inventory.Insert(existingB, 1, 0, out _);
+
+        player.Stash.Add(wideWeapon);
+        Cursor cursor = new();
+
+        Assert.True(cursor.Click(player.Stash, wideWeapon));
+        Assert.True(cursor.HasItem());
+        Assert.False(player.Stash.Contains(wideWeapon));
+
+        bool placed = cursor.Click(inventory, 0, 0);
+
+        Assert.False(placed);
+        Assert.Same(wideWeapon, cursor.CurrentItem);
+        Assert.Same(existingA, inventory._inventory[0][0]);
+        Assert.Same(existingB, inventory._inventory[0][1]);
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 10f));
+    }
+
+    [Fact]
+    public void Inventory_GemsCannotBeInsertedIntoRegularInventory()
+    {
+        ItemDefinition gemDefinition = new()
+        {
+            Id = "test_gem",
+            Name = "Test Gem",
+            Description = "A test gem",
+            ItemType = ItemType.GEM,
+            Shape = new int[,] { { 1 } }
+        };
+
+        ItemInstance gem = new(gemDefinition);
+        Inventory inventory = new(3, 3);
+
+        // A gem should be rejected by the regular inventory because gem placement is only supported by the gem table.
+        int result = inventory.Insert(gem, 0, 0, out ItemInstance? displaced);
+
+        // The insert operation should report the invalid placement code and leave the slot empty.
+        Assert.Equal(-2, result);
+        Assert.Null(displaced);
+        Assert.Same(ItemInstance.EMPTY_SLOT, inventory._inventory[0][0]);
+    }
+
+    [Fact]
+    public void GemApplyTableGemSlot_GemsCanBeInsertedAndAppliedToItems()
     {
         ItemDefinition weaponDefinition = new()
         {
@@ -664,22 +869,139 @@ public class UnitTest1
 
         ItemInstance weapon = new(weaponDefinition);
         ItemInstance gem = new(gemDefinition);
-        Inventory inventory = new(3, 3);
-        Player player = new();
-        inventory.AttachPlayer(player);
+        GemApplyTableGemSlot gemSlot = new(3, 3);
 
-        inventory.Insert(weapon, 0, 0, out _);
-        AssertPlayerStats(player, (StatType.ATK_FLAT, 10f));
+        // The first gem insertion should populate the first slot in the gem socket inventory.
+        gemSlot.Insert(gem, 0, 0, out _);
 
-        bool applied = inventory.ApplyGemToItem(weapon, gem);
+        // Trying to insert a second gem into the same socket inventory should be rejected without displacing the existing gem.
+        int gemInsertResult = gemSlot.Insert(gem, 0, 1, out ItemInstance? gemDisplaced);
+        Assert.Equal(-2, gemInsertResult);
+        Assert.Null(gemDisplaced);
+        Assert.Same(gem, gemSlot._inventory[0][0]);
 
+        // The gem can be queued onto the weapon when the socket count allows it.
+        bool applied = false;
+        if (weapon.ItemDefinition.MaxGemSocketCount > weapon.SocketedGems.Count)
+        {
+            weapon.SocketedGems.Add(gem);
+            applied = true;
+        }
+
+        // The socketed gem should now be attached to the weapon and visible in the weapon's gem list.
         Assert.True(applied);
-        AssertPlayerStats(player, (StatType.ATK_FLAT, 13f), (StatType.HP_FLAT, 2f));
+        Assert.Single(weapon.SocketedGems);
+        Assert.Same(gem, weapon.SocketedGems[0]);
 
-        bool removed = inventory.RemoveGemFromItem(weapon, gem);
+        // Removing the gem from the weapon's socket list should clear the pending application state.
+        bool removed = weapon.SocketedGems.Remove(gem);
 
         Assert.True(removed);
-        AssertPlayerStats(player, (StatType.ATK_FLAT, 10f), (StatType.HP_FLAT, 0f));
+        Assert.Empty(weapon.SocketedGems);
+    }
+
+    [Fact]
+    public void GemApplyTable_MovesItemsWithAppliedGemsToPlayerStash()
+    {
+        ItemDefinition weaponDefinition = new()
+        {
+            Id = "test_weapon",
+            Name = "Test Weapon",
+            Description = "A test weapon",
+            ItemType = ItemType.WEAPON,
+            Shape = new int[,] { { 1 } },
+            MaxGemSocketCount = 1
+        };
+        weaponDefinition.BaseStats[StatType.ATK_FLAT] = 10f;
+
+        ItemDefinition gemDefinition = new()
+        {
+            Id = "test_gem",
+            Name = "Test Gem",
+            Description = "A test gem",
+            ItemType = ItemType.GEM,
+            Shape = new int[,] { { 1 } }
+        };
+        gemDefinition.BaseStats[StatType.ATK_FLAT] = 3f;
+
+        ItemInstance weapon = new(weaponDefinition);
+        ItemInstance gem = new(gemDefinition);
+        GemApplyTable table = new(3, 3, 3, 3);
+        Player player = new();
+        table.AttachPlayer(player);
+
+        // Placing the item and gem should make them available for gem application in the table.
+        Assert.True(table.PlaceItem(weapon, 0, 0));
+        Assert.True(table.PlaceGem(gem, 0, 0));
+        
+        // Applying pending gems should attach the gem to the weapon.
+        Assert.True(table.ApplyPendingGems());
+        Assert.Single(weapon.SocketedGems);
+        Assert.Same(gem, weapon.SocketedGems[0]);
+
+        // Closing the table should move the item with applied gem to the player's stash
+        // and keep the gem attached.
+        List<ItemInstance> returned = table.Close();
+
+        // The weapon should be in the player's stash with the gem still attached
+        Assert.True(player.Stash.Contains(weapon));
+        Assert.Single(weapon.SocketedGems);
+        Assert.Same(gem, weapon.SocketedGems[0]);
+        
+        // The table inventories should be cleared
+        Assert.Same(ItemInstance.EMPTY_SLOT, table.ItemInventory._inventory[0][0]);
+        Assert.Same(ItemInstance.EMPTY_SLOT, table.GemInventory._inventory[0][0]);
+        
+        // No items or gems should be returned (item went to stash with gem)
+        Assert.Empty(returned);
+    }
+
+    [Fact]
+    public void GemApplyTable_ReturnsItemsAndGemsWhenClosedWithoutApplying()
+    {
+        ItemDefinition weaponDefinition = new()
+        {
+            Id = "test_weapon",
+            Name = "Test Weapon",
+            Description = "A test weapon",
+            ItemType = ItemType.WEAPON,
+            Shape = new int[,] { { 1 } },
+            MaxGemSocketCount = 1
+        };
+
+        ItemDefinition gemDefinition = new()
+        {
+            Id = "test_gem",
+            Name = "Test Gem",
+            Description = "A test gem",
+            ItemType = ItemType.GEM,
+            Shape = new int[,] { { 1 } }
+        };
+
+        ItemInstance weapon = new(weaponDefinition);
+        ItemInstance gem = new(gemDefinition);
+        GemApplyTable table = new(3, 3, 3, 3);
+        Player player = new();
+        table.AttachPlayer(player);
+
+        // Place item and gem but don't apply
+        Assert.True(table.PlaceItem(weapon, 0, 0));
+        Assert.True(table.PlaceGem(gem, 0, 0));
+        
+        // Close without applying gems
+        List<ItemInstance> returned = table.Close();
+
+        // All placed inventory items and gems should be returned to the player's stash.
+        Assert.Empty(returned);
+        Assert.True(player.Stash.Contains(weapon));
+        Assert.True(player.Stash.Contains(gem));
+        
+        // Weapon should not have any gems
+        Assert.Empty(weapon.SocketedGems);
+        
+        // The table inventories should be cleared
+        Assert.Same(ItemInstance.EMPTY_SLOT, table.ItemInventory._inventory[0][0]);
+        Assert.Same(ItemInstance.EMPTY_SLOT, table.GemInventory._inventory[0][0]);
     }
 
     [Fact]

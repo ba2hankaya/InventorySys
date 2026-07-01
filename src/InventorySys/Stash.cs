@@ -26,30 +26,4 @@ public class Stash
     {
         return _items.Contains(item);
     }
-
-    public bool MoveToInventory(ItemInstance item, Inventory inventory, int pos_x, int pos_y, out ItemInstance? displacedItem)
-    {
-        // Moving an item into the active inventory is an atomic operation: it is removed from the stash and then inserted into the grid.
-        displacedItem = null;
-
-        if (item is null || !Contains(item))
-        {
-            return false;
-        }
-
-        if (!Remove(item))
-        {
-            return false;
-        }
-
-        int result = inventory.Insert(item, pos_x, pos_y, out displacedItem);
-        if (result < 0)
-        {
-            Add(item);
-            displacedItem = null;
-            return false;
-        }
-
-        return true;
-    }
 }

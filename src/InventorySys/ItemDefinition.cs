@@ -8,7 +8,8 @@ public enum ItemType
     WEAPON,
     HELMET,
     RING,
-    GEM
+    GEM,
+    GENERIC
 }
 
 // StatType enumerates the different numeric attributes that items and gems can contribute to a player.

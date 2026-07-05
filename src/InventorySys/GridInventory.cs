@@ -79,14 +79,14 @@ public class GridInventory
                 }
                 displacedItem = coinciding.First();
                 RemoveItem(displacedItem);
-                return 1;
+                return 0;
 
             default:
                 return -1;
         }
     }
 
-    private List<ItemInstance> GetCoincidingItems(ItemInstance instance, int pos_x, int pos_y, out int count)
+    protected List<ItemInstance> GetCoincidingItems(ItemInstance instance, int pos_x, int pos_y, out int count)
     {
         HashSet<ItemInstance> set = new();
         List<Coordinate> coordinates = GetOverlappingCoordinates(instance, pos_x, pos_y);

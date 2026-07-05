@@ -23,7 +23,7 @@ public class GridInventory
 
         if (instance is null)
         {
-            return -2;
+            return -1;
         }
 
         return InsertCore(instance, pos_x, pos_y, out displacedItem);
@@ -76,8 +76,9 @@ public class GridInventory
                 foreach (var coordinate in coordinates)
                 {
                     _inventory[coordinate.y][coordinate.x] = instance;
-                    displacedItem = coinciding.FirstOrDefault();
                 }
+                displacedItem = coinciding.First();
+                RemoveItem(displacedItem);
                 return 1;
 
             default:

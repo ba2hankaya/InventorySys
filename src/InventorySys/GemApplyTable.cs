@@ -4,16 +4,13 @@ public class GemApplyTable
     public GemApplyTableGemSlot GemSlot { get; }
     private Player? _player;
 
-    public GemApplyTable(int itemSizeX, int itemSizeY, int gemSizeX, int gemSizeY)
+    public GemApplyTable(Player? player, int itemSizeX, int itemSizeY, int gemSizeX, int gemSizeY)
     {
         ItemSlot = new GemApplyTableItemSlot(itemSizeX, itemSizeY);
         GemSlot = new GemApplyTableGemSlot(gemSizeX, gemSizeY);
-    }
-
-    public void AttachPlayer(Player player)
-    {
         _player = player;
     }
+
     public bool ApplyGem()
     {
         List<ItemInstance> placedItems = ItemSlot._inventory

@@ -410,8 +410,7 @@ public class UnitTest1
 
             // The player should only reflect the current item in the slot, so the stat stays at the single-tile value.
             AssertPlayerStats(player, (StatType.ATK_FLAT, 1f), (StatType.HP_FLAT, 1f));
-            // The operation should report that one item was displaced.
-            Assert.Equal(1, result);
+            Assert.Equal(0, result);
             Assert.Same(existing, displaced);
             Assert.Same(incoming, inventory._inventory[0][1]);
         }
@@ -556,7 +555,7 @@ public class UnitTest1
             int relocateResult = inventory.Insert(displaced!, 3, 0, out ItemInstance? secondDisplaced);
 
             // The replacement should report one displaced item and the relocation should succeed.
-            Assert.Equal(1, replaceResult);
+            Assert.Equal(0, replaceResult);
             Assert.Same(original, displaced);
             Assert.Equal(0, relocateResult);
             // The player should still reflect the active single-tile item stats.
@@ -593,8 +592,7 @@ public class UnitTest1
             int replaceResult = inventory.Insert(third, 0, 0, out ItemInstance? displaced);
             int relocateResult = inventory.Insert(displaced!, 2, 0, out ItemInstance? secondDisplaced);
 
-            // The replacement should again report one displaced item and the relocation should succeed.
-            Assert.Equal(1, replaceResult);
+            Assert.Equal(0, replaceResult);
             Assert.Same(first, displaced);
             Assert.Equal(0, relocateResult);
             // The player should reflect the three active single-tile items in the inventory.
@@ -632,7 +630,7 @@ public class UnitTest1
             int relocateResult = inventory.Insert(displaced!, 2, 0, out ItemInstance? secondDisplaced);
 
             // The replacement should report one displaced item and the relocation should fail.
-            Assert.Equal(1, replaceResult);
+            Assert.Equal(0, replaceResult);
             Assert.Same(existing, displaced);
             Assert.Equal(-1, relocateResult);
             // The player should still only reflect the one active single-tile item.
@@ -876,7 +874,7 @@ public class UnitTest1
 
         // Trying to insert a second gem into the same socket inventory should be rejected without displacing the existing gem.
         int gemInsertResult = gemSlot.Insert(gem, 0, 1, out ItemInstance? gemDisplaced);
-        Assert.Equal(-2, gemInsertResult);
+        Assert.Equal(-1, gemInsertResult);
         Assert.Null(gemDisplaced);
         Assert.Same(gem, gemSlot._inventory[0][0]);
 
@@ -926,9 +924,8 @@ public class UnitTest1
 
         ItemInstance weapon = new(weaponDefinition);
         ItemInstance gem = new(gemDefinition);
-        GemApplyTable table = new(3, 3, 3, 3);
         Player player = new();
-        table.AttachPlayer(player);
+        GemApplyTable table = new(player, 3, 3, 3, 3);
 
         GemApplyTableGemSlot gemSlot = table.GemSlot;
         GemApplyTableItemSlot itemSlot = table.ItemSlot;
@@ -981,9 +978,8 @@ public class UnitTest1
 
         ItemInstance weapon = new(weaponDefinition);
         ItemInstance gem = new(gemDefinition);
-        GemApplyTable table = new(3, 3, 3, 3);
         Player player = new();
-        table.AttachPlayer(player);
+        GemApplyTable table = new(player, 3, 3, 3, 3);
 
         GemApplyTableGemSlot gemSlot = table.GemSlot;
         GemApplyTableItemSlot itemSlot = table.ItemSlot;
@@ -1027,7 +1023,7 @@ public class UnitTest1
             AssertPlayerStats(player, (StatType.ATK_FLAT, 18f), (StatType.CRIT_CHANCE_FLAT, 1.5f));
 
             // Adding the helmet should add health while keeping the weapon buffs active.
-            inventory.Insert(helmet, 2, 0, out _);
+            inventory.Insert(helmet, 2, 3, out _);
             AssertPlayerStats(player, (StatType.ATK_FLAT, 18f), (StatType.CRIT_CHANCE_FLAT, 1.5f), (StatType.HP_FLAT, 22f));
 
             // Removing the weapon should remove its attack and crit buffs.

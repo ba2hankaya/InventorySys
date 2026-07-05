@@ -9,24 +9,36 @@ public class GemApplyTableItemSlot : GridInventory
         if (instance is null)
         {
             displacedItem = null;
-            return -2;
+            return -1;
         }
 
         if(instance.ItemDefinition.ItemType == ItemType.GEM)
         {
             displacedItem = null;
-            return -2;
+            return -1;
         }
+
+        bool isEmpty = true;
 
         foreach (var row in _inventory)
         {
             if (row.Any(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT)))
             {
-                displacedItem = null;
-                return -2;
+                isEmpty = false;
             }
         }
 
-        return base.Insert(instance, pos_x, pos_y, out displacedItem);
+        List<ItemInstance> coincidingItems = GetCoincidingItems(instance, pos_x, pos_y, out int count);
+
+        //if there is a gem, displace it, if there is no gem, insert it; otherwise fail (there is a gem but another gem is being inserted alongside it)
+        if ((!isEmpty && count == 1) || (isEmpty && count == 0))
+        {
+            return base.Insert(instance, pos_x, pos_y, out displacedItem);
+        }
+        else
+        {
+            displacedItem = null;
+            return -1;
+        }
     }
 }

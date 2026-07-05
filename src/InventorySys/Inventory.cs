@@ -69,10 +69,7 @@ public class Inventory : GridInventory
             return;
         }
 
-        foreach (StatType stat in Enum.GetValues(typeof(StatType)))
-        {
-            _player.Stats[stat] = 0f;
-        }
+        _player.ResetStats();
 
         HashSet<ItemInstance> processedItems = new();
 
@@ -87,7 +84,7 @@ public class Inventory : GridInventory
 
                 foreach (var stat in item.GetStats())
                 {
-                    _player.Stats[stat.Key] += stat.Value;
+                    _player.ChangeStatBy(stat.Key, stat.Value);
                 }
             }
         }

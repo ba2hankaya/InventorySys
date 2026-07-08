@@ -30,4 +30,22 @@ public class Stash
     {
         return _items.Contains(item);
     }
+
+    public bool SendItemToInventory(ItemInstance item, Inventory inventory)
+    {
+        if (item is null || !Contains(item))
+        {
+            return false;
+        }
+
+        bool inserted = inventory.InsertAtFirstAvailablePosition(item);
+
+        if (inserted)
+        {
+            Remove(item);
+            return true;
+        }
+
+        return false;
+    }
 }

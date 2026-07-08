@@ -8,7 +8,7 @@ public class Player
     public IReadOnlyDictionary<StatType, float> Stats => _stats;
     // The stash holds items that are owned but not currently equipped in the inventory grid.
     public Stash Stash { get; private set;} = new();
-    public Inventory Inventory {get; private set;} = new Inventory(DEFAULT_INVENTORY_SIZE_X, DEFAULT_INVENTORY_SIZE_Y);
+    public Inventory Inventory {get; private set;} 
 
     public Player()
     {
@@ -17,6 +17,7 @@ public class Player
         {
             _stats[stat] = 0f;
         }
+        Inventory = new Inventory(DEFAULT_INVENTORY_SIZE_X, DEFAULT_INVENTORY_SIZE_Y, this);
     }
 
     public void ChangeStatTo(StatType stat, float value)

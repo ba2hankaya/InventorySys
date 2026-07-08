@@ -165,9 +165,9 @@ public class GemApplicationTests
         Assert.True(result);
 
         AssertItemStats(testItems[TestItemType.Tetris], (StatType.ATK_FLAT, 30f), (StatType.CRIT_CHANCE_FLAT, 5f));
-        AssertGridEmpty(gemApplyTable.GemSlot);
+        Assert.True(IsGridEmpty(gemApplyTable.GemSlot));
 
-        AssertItemInGrid(gemApplyTable.ItemSlot, testItems[TestItemType.Tetris]);
+        Assert.True(IsItemInGrid(gemApplyTable.ItemSlot, testItems[TestItemType.Tetris]));
     }
 
     [Fact]
@@ -187,17 +187,17 @@ public class GemApplicationTests
         bool result1 = gemApplyTable.ApplyGem();
         Assert.True(result1);
         AssertItemStats(testItems[TestItemType.WeirdShape], (StatType.HP_FLAT, 50f), (StatType.ATK_FLAT, 5f));
-        AssertGridEmpty(gemApplyTable.GemSlot);
-        AssertItemInGrid(gemApplyTable.ItemSlot, testItems[TestItemType.WeirdShape]);
+        Assert.True(IsGridEmpty(gemApplyTable.GemSlot));
+        Assert.True(IsItemInGrid(gemApplyTable.ItemSlot, testItems[TestItemType.WeirdShape]));
 
         // Insert another gem and apply it.
         gemApplyTable.GemSlot.Insert(testItems[TestItemType.HealthGem2], 0, 0, out _);
         bool result2 = gemApplyTable.ApplyGem();
         Assert.True(result2);
         AssertItemStats(testItems[TestItemType.WeirdShape], (StatType.HP_FLAT, 55f), (StatType.ATK_FLAT, 5f));
-        AssertGridEmpty(gemApplyTable.GemSlot);
+        Assert.True(IsGridEmpty(gemApplyTable.GemSlot));
 
-        AssertItemInGrid(gemApplyTable.ItemSlot, testItems[TestItemType.WeirdShape]);
+        Assert.True(IsItemInGrid(gemApplyTable.ItemSlot, testItems[TestItemType.WeirdShape]));
     }
 
     [Fact]
@@ -213,8 +213,8 @@ public class GemApplicationTests
 
         gemApplyTable.Close();
 
-        AssertGridEmpty(gemApplyTable.ItemSlot);
-        AssertGridEmpty(gemApplyTable.GemSlot);
+        Assert.True(IsGridEmpty(gemApplyTable.ItemSlot));
+        Assert.True(IsGridEmpty(gemApplyTable.GemSlot));
 
         ItemInstance? itemInStash = player.Stash.Items.FirstOrDefault(i => i.ItemDefinition.Id == "singleCell");
         Assert.NotNull(itemInStash);
@@ -243,8 +243,8 @@ public class GemApplicationTests
 
         gemApplyTable.Close();
 
-        AssertGridEmpty(gemApplyTable.ItemSlot);
-        AssertGridEmpty(gemApplyTable.GemSlot);
+        Assert.True(IsGridEmpty(gemApplyTable.ItemSlot));
+        Assert.True(IsGridEmpty(gemApplyTable.GemSlot));
 
         Assert.True(player.Stash.Contains(testItems[TestItemType.Tetris]), "Tetris item should be in the stash after closing the gem application table.");
         Assert.False(player.Stash.Contains(testItems[TestItemType.CritGem]), "Crit gem should not be in the stash after closing the gem application table.");

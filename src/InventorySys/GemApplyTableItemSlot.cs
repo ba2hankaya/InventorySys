@@ -28,7 +28,8 @@ public class GemApplyTableItemSlot : GridInventory
             }
         }
 
-        List<ItemInstance> coincidingItems = GetCoincidingItems(instance, pos_x, pos_y, out int count);
+        List<ItemInstance> coincidingItems = GetCoincidingItems(instance, pos_x, pos_y);
+        int count = coincidingItems.Count;
 
         //if there is a gem, displace it, if there is no gem, insert it; otherwise fail (there is a gem but another gem is being inserted alongside it)
         if ((!isEmpty && count == 1) || (isEmpty && count == 0))

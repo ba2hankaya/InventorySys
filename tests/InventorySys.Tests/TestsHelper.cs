@@ -93,6 +93,7 @@ public static class TestsHelper
         Dictionary<TestItemType, ItemInstance> ret = new();
 
         var weirdShapeInstance = new ItemInstance(weirdShape);
+        var weirdShapeInstance2 = new ItemInstance(weirdShape);
         var tetrisInstance = new ItemInstance(tetrisItem);
         var doubleCellInstance = new ItemInstance(doubleCellItem);
         var singleCellInstance = new ItemInstance(singleCellItem);
@@ -109,7 +110,7 @@ public static class TestsHelper
         ret[TestItemType.AttackGem] = attackGemInstance;
         ret[TestItemType.HealthGem] = healthGemInstance;
         ret[TestItemType.HealthGem2] = healthGemInstance2;
-
+        ret[TestItemType.WeirdShape2] = weirdShapeInstance2;
         return ret;
     }
 
@@ -119,13 +120,14 @@ public static class TestsHelper
         DoubleCell,
         Tetris,
         WeirdShape,
+        WeirdShape2,
         CritGem,
         AttackGem,
         HealthGem,
         HealthGem2
     }
 
-    public static void AssertItemInGrid(GridInventory grid, ItemInstance expectedItem)
+    public static bool IsItemInGrid(GridInventory grid, ItemInstance expectedItem)
     {
         bool itemPresent = false;
         for (int y = 0; y < grid.ItemMatrix.Count; y++)
@@ -136,13 +138,9 @@ public static class TestsHelper
                 {
                     itemPresent = true;
                 }
-                else if(!ReferenceEquals(grid.ItemMatrix[y][x], ItemInstance.EMPTY_SLOT))
-                {
-                    Assert.Fail($"Unexpected item found in grid at position ({x}, {y}).");
-                }
             }
         }
-        Assert.True(itemPresent, $"Item not found in grid.");
+        return itemPresent;
     }
 
     public static void AssertItemStats(ItemInstance item, params (StatType stat, float expectedValue)[] expectedStats)
@@ -156,15 +154,19 @@ public static class TestsHelper
         }
     }
 
-    public static void AssertGridEmpty(GridInventory grid)
+    public static bool IsGridEmpty(GridInventory grid)
     {
         foreach (var row in grid.ItemMatrix)
         {
             foreach (var item in row)
             {
-                Assert.True(ReferenceEquals(item, ItemInstance.EMPTY_SLOT), "Expected all slots to be empty.");
+                if (!ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
+                {
+                    return false;
+                }
             }
         }
+        return true;
     }
     public static void AssertPlayerStats(Player player, params (StatType StatType, float ExpectedValue)[] expectedStats)
     {

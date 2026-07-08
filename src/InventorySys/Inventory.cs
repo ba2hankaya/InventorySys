@@ -3,7 +3,7 @@ public class Inventory : GridInventory
     // When present, the player receives stat updates from the items currently placed in the inventory.
     protected Player? _player;
 
-    internal Inventory(int size_x, int size_y, Player? player = null) : base(size_x, size_y)
+    internal Inventory(int size_x, int size_y, Player? player) : base(size_x, size_y)
     {
         _player = player;
     }
@@ -82,6 +82,34 @@ public class Inventory : GridInventory
                 }
             }
         }
+    }
+
+    public bool InsertAtFirstAvailablePosition(ItemInstance instance)
+    {
+        for (int y = 0; y < SizeY; y++)
+        {
+            for (int x = 0; x < SizeX; x++)
+            {
+                if(_itemMatrix[y][x] == ItemInstance.EMPTY_SLOT)
+                {
+                    if(!IsItemInBounds(instance, x, y, SizeX, SizeY))
+                    {
+                        continue;
+                    }
+                    var coincidingItems = GetCoincidingItems(instance, x, y);
+                    int count = coincidingItems.Count;
+                    if (count == 0)
+                    {
+                        Insert(instance, x, y, out _);
+                        return true;
+                    }
+                }
+            }
+        }
+
+        //TODO: When items become rotatable, check for available space in rotated orientation as well.
+
+        return false;
     }
 
 }

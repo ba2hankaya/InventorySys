@@ -13,7 +13,7 @@ public class GemApplyTable
 
     public bool ApplyGem()
     {
-        List<ItemInstance> placedItems = ItemSlot._inventory
+        List<ItemInstance> placedItems = ItemSlot.ItemMatrix
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
@@ -27,7 +27,7 @@ public class GemApplyTable
             return false;
         }
 
-        List<ItemInstance> placedGems = GemSlot._inventory
+        List<ItemInstance> placedGems = GemSlot.ItemMatrix
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
@@ -57,13 +57,13 @@ public class GemApplyTable
     public void Close()
     {
         // Collect placed items and gems
-        List<ItemInstance> placedItems = ItemSlot._inventory
+        List<ItemInstance> placedItems = ItemSlot.ItemMatrix
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
             .ToList();
 
-        List<ItemInstance> placedGems = GemSlot._inventory
+        List<ItemInstance> placedGems = GemSlot.ItemMatrix
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()

@@ -6,14 +6,15 @@ public class GridInventory
         public int y;
     }
 
-    public List<List<ItemInstance>> _inventory { get; private set; }
+    protected List<List<ItemInstance>> _itemMatrix;
+    public IReadOnlyList<IReadOnlyList<ItemInstance>> ItemMatrix => _itemMatrix;
 
     public GridInventory(int size_x, int size_y)
     {
-        _inventory = new List<List<ItemInstance>>(size_y);
+        _itemMatrix = new List<List<ItemInstance>>(size_y);
         for (int i = 0; i < size_y; i++)
         {
-            _inventory.Add([.. Enumerable.Repeat(ItemInstance.EMPTY_SLOT, size_x)]);
+            _itemMatrix.Add([.. Enumerable.Repeat(ItemInstance.EMPTY_SLOT, size_x)]);
         }
     }
 
@@ -33,13 +34,13 @@ public class GridInventory
     {
         ItemInstance? removedItem = null;
 
-        for (int row = 0; row < _inventory.Count; row++)
+        for (int row = 0; row < _itemMatrix.Count; row++)
         {
-            for (int col = 0; col < _inventory[row].Count; col++)
+            for (int col = 0; col < _itemMatrix[row].Count; col++)
             {
-                if (ReferenceEquals(_inventory[row][col], instance))
+                if (ReferenceEquals(_itemMatrix[row][col], instance))
                 {
-                    _inventory[row][col] = ItemInstance.EMPTY_SLOT;
+                    _itemMatrix[row][col] = ItemInstance.EMPTY_SLOT;
                     removedItem = instance;
                 }
             }
@@ -55,7 +56,7 @@ public class GridInventory
         int shapeRowCount = shape.GetLength(0);
         int shapeColCount = shape.GetLength(1);
 
-        if (shapeRowCount + pos_y > _inventory.Count || shapeColCount + pos_x > _inventory[0].Count)
+        if (shapeRowCount + pos_y > _itemMatrix.Count || shapeColCount + pos_x > _itemMatrix[0].Count)
         {
             return -1;
         }
@@ -68,14 +69,14 @@ public class GridInventory
             case 0:
                 foreach (var coordinate in coordinates)
                 {
-                    _inventory[coordinate.y][coordinate.x] = instance;
+                    _itemMatrix[coordinate.y][coordinate.x] = instance;
                 }
                 return 0;
 
             case 1:
                 foreach (var coordinate in coordinates)
                 {
-                    _inventory[coordinate.y][coordinate.x] = instance;
+                    _itemMatrix[coordinate.y][coordinate.x] = instance;
                 }
                 displacedItem = coinciding.First();
                 RemoveItem(displacedItem);
@@ -93,7 +94,7 @@ public class GridInventory
 
         foreach (Coordinate coordinate in coordinates)
         {
-            ItemInstance instanceAtCurrentPos = _inventory[coordinate.y][coordinate.x];
+            ItemInstance instanceAtCurrentPos = _itemMatrix[coordinate.y][coordinate.x];
             if (instanceAtCurrentPos != ItemInstance.EMPTY_SLOT)
             {
                 if (!set.Contains(instanceAtCurrentPos))

@@ -3,15 +3,9 @@ public class Inventory : GridInventory
     // When present, the player receives stat updates from the items currently placed in the inventory.
     protected Player? _player;
 
-    public Inventory(int size_x, int size_y) : base(size_x, size_y)
+    internal Inventory(int size_x, int size_y, Player? player = null) : base(size_x, size_y)
     {
-    }
-
-    public void AttachPlayer(Player player)
-    {
-        // Linking a player to the inventory allows stats to be recomputed whenever the equipped set changes.
         _player = player;
-        RecalculatePlayerStats();
     }
 
     public override int Insert(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem)
@@ -19,7 +13,7 @@ public class Inventory : GridInventory
         if (instance is null || instance.ItemDefinition.ItemType == ItemType.GEM)
         {
             displacedItem = null;
-            return -2;
+            return -1;
         }
 
         int result = base.Insert(instance, pos_x, pos_y, out displacedItem);
@@ -73,7 +67,7 @@ public class Inventory : GridInventory
 
         HashSet<ItemInstance> processedItems = new();
 
-        foreach (var row in _inventory)
+        foreach (var row in _itemMatrix)
         {
             foreach (var item in row)
             {

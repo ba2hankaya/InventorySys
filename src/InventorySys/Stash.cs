@@ -5,6 +5,10 @@ public class Stash
 
     public IReadOnlyList<ItemInstance> Items => _items;
 
+    internal Stash()
+    {
+    }
+
     public void Add(ItemInstance item)
     {
         // Avoid storing the same instance twice and ignore null references.

@@ -12,14 +12,14 @@ public class GridInventoryTests
 
     private static bool MatchesLayout(GridInventory inventory, IReadOnlyList<IReadOnlyList<int>> expectedLayout, IReadOnlyDictionary<int, ItemInstance> expectedItems)
     {
-        if (expectedLayout.Count != inventory._inventory.Count)
+        if (expectedLayout.Count != inventory.ItemMatrix.Count)
         {
             return false;
         }
 
         for (int row = 0; row < expectedLayout.Count; row++)
         {
-            if (expectedLayout[row].Count != inventory._inventory[row].Count)
+            if (expectedLayout[row].Count != inventory.ItemMatrix[row].Count)
             {
                 return false;
             }
@@ -27,7 +27,7 @@ public class GridInventoryTests
             for (int col = 0; col < expectedLayout[row].Count; col++)
             {
                 int expectedToken = expectedLayout[row][col];
-                ItemInstance actualItem = inventory._inventory[row][col];
+                ItemInstance actualItem = inventory.ItemMatrix[row][col];
 
                 if (expectedToken == 0)
                 {

@@ -1,11 +1,14 @@
 // Player owns the active stat sheet and the stash of unequipped items.
 public class Player
 {
+    const int DEFAULT_INVENTORY_SIZE_X = 5;
+    const int DEFAULT_INVENTORY_SIZE_Y = 5;
     // Stats are accumulated from the currently equipped inventory items and any socketed gems.
     private Dictionary<StatType, float> _stats = new();
     public IReadOnlyDictionary<StatType, float> Stats => _stats;
     // The stash holds items that are owned but not currently equipped in the inventory grid.
-    public Stash Stash { get; } = new();
+    public Stash Stash { get; private set;} = new();
+    public Inventory Inventory {get; private set;} = new Inventory(DEFAULT_INVENTORY_SIZE_X, DEFAULT_INVENTORY_SIZE_Y);
 
     public Player()
     {

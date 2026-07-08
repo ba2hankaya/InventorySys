@@ -147,14 +147,14 @@ public class UnitTest1
 
     private static bool MatchesLayout(GridInventory inventory, IReadOnlyList<IReadOnlyList<int>> expectedLayout, IReadOnlyDictionary<int, ItemInstance> expectedItems)
     {
-        if (expectedLayout.Count != inventory._inventory.Count)
+        if (expectedLayout.Count != inventory.ItemMatrix.Count)
         {
             return false;
         }
 
         for (int row = 0; row < expectedLayout.Count; row++)
         {
-            if (expectedLayout[row].Count != inventory._inventory[row].Count)
+            if (expectedLayout[row].Count != inventory.ItemMatrix[row].Count)
             {
                 return false;
             }
@@ -162,7 +162,7 @@ public class UnitTest1
             for (int col = 0; col < expectedLayout[row].Count; col++)
             {
                 int expectedToken = expectedLayout[row][col];
-                ItemInstance actualItem = inventory._inventory[row][col];
+                ItemInstance actualItem = inventory.ItemMatrix[row][col];
 
                 if (expectedToken == 0)
                 {
@@ -248,12 +248,9 @@ public class UnitTest1
             ItemDatabase.instance.Initialize(filePath);
             // Create the helmet item from the database so it can be inserted.
             ItemInstance instance = ItemDatabase.instance.CreateInstance("studded_helmet");
-            Inventory inventory = new(4, 4);
             Player player = new();
-            inventory.AttachPlayer(player);
-
             // Insert the item at an out-of-range position.
-            int result = inventory.Insert(instance, 2, 2, out ItemInstance? displaced);
+            int result = player.Inventory.Insert(instance, 2, 2, out ItemInstance? displaced);
 
             // The player should have no stat gain because the insert should fail.
             AssertPlayerStats(player, (StatType.HP_FLAT, 0f));
@@ -279,12 +276,10 @@ public class UnitTest1
             ItemDatabase.instance.Initialize(filePath);
             // Create the helmet item from the database.
             ItemInstance instance = ItemDatabase.instance.CreateInstance("studded_helmet");
-            Inventory inventory = new(5, 5);
             Player player = new();
-            inventory.AttachPlayer(player);
 
             // Insert the item at a valid location.
-            int result = inventory.Insert(instance, 1, 1, out ItemInstance? displaced);
+            int result = player.Inventory.Insert(instance, 1, 1, out ItemInstance? displaced);
 
             // The player should receive the helmet's health stat.
             AssertPlayerStats(player, (StatType.HP_FLAT, 22f));
@@ -310,12 +305,10 @@ public class UnitTest1
             ItemDatabase.instance.Initialize(filePath);
             // Create the crossblade item from the database.
             ItemInstance item = ItemDatabase.instance.CreateInstance("crossblade");
-            Inventory inventory = new(6, 6);
             Player player = new();
-            inventory.AttachPlayer(player);
 
             // Insert the item and capture any displaced item.
-            int result = inventory.Insert(item, 2, 1, out ItemInstance? displaced);
+            int result = player.Inventory.Insert(item, 2, 1, out ItemInstance? displaced);
 
             // The player should gain the weapon's attack and crit stats.
             AssertPlayerStats(player, (StatType.ATK_FLAT, 18f), (StatType.CRIT_CHANCE_FLAT, 1.5f));
@@ -333,7 +326,7 @@ public class UnitTest1
             Assert.Equal(0, result);
             Assert.Null(displaced);
             // The layout helper checks that the placed item occupies the expected cells and leaves the rest empty.
-            Assert.True(MatchesLayout(inventory, expectedLayout, new Dictionary<int, ItemInstance> { { 1, item } }));
+            Assert.True(MatchesLayout(player.Inventory, expectedLayout, new Dictionary<int, ItemInstance> { { 1, item } }));
         }
         finally
         {
@@ -354,14 +347,11 @@ public class UnitTest1
             ItemInstance first = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance second = ItemDatabase.instance.CreateInstance("double_tile");
             ItemInstance third = ItemDatabase.instance.CreateInstance("single_tile");
-            Inventory inventory = new(4, 4);
             Player player = new();
-            inventory.AttachPlayer(player);
-
             // Place each item at a different coordinate.
-            inventory.Insert(first, 0, 0, out _);
-            inventory.Insert(second, 2, 0, out _);
-            inventory.Insert(third, 1, 2, out _);
+            player.Inventory.Insert(first, 0, 0, out _);
+            player.Inventory.Insert(second, 2, 0, out _);
+            player.Inventory.Insert(third, 1, 2, out _);
 
             // The player should receive the combined attack and health bonuses from all placed items.
             AssertPlayerStats(player, (StatType.ATK_FLAT, 4f), (StatType.HP_FLAT, 4f));
@@ -375,7 +365,7 @@ public class UnitTest1
             };
 
             // The inventory should now contain each item in the expected row and column positions according to the insert sequence.
-            Assert.True(MatchesLayout(inventory, expectedLayout, new Dictionary<int, ItemInstance>
+            Assert.True(MatchesLayout(player.Inventory, expectedLayout, new Dictionary<int, ItemInstance>
             {
                 { 1, first },
                 { 2, second },
@@ -400,19 +390,17 @@ public class UnitTest1
             // Create two identical single-tile items.
             ItemInstance existing = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance incoming = ItemDatabase.instance.CreateInstance("single_tile");
-            Inventory inventory = new(3, 3);
             Player player = new();
-            inventory.AttachPlayer(player);
 
             // Place the original item first, then insert the replacement in the same spot.
-            inventory.Insert(existing, 1, 0, out _);
-            int result = inventory.Insert(incoming, 1, 0, out ItemInstance? displaced);
+            player.Inventory.Insert(existing, 1, 0, out _);
+            int result = player.Inventory.Insert(incoming, 1, 0, out ItemInstance? displaced);
 
             // The player should only reflect the current item in the slot, so the stat stays at the single-tile value.
             AssertPlayerStats(player, (StatType.ATK_FLAT, 1f), (StatType.HP_FLAT, 1f));
             Assert.Equal(0, result);
             Assert.Same(existing, displaced);
-            Assert.Same(incoming, inventory._inventory[0][1]);
+            Assert.Same(incoming, player.Inventory.ItemMatrix[0][1]);
         }
         finally
         {
@@ -433,23 +421,21 @@ public class UnitTest1
             ItemInstance first = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance second = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance incoming = ItemDatabase.instance.CreateInstance("double_tile");
-            Inventory inventory = new(4, 4);
             Player player = new();
-            inventory.AttachPlayer(player);
 
             // Place the two single-tile items first.
-            inventory.Insert(first, 1, 0, out _);
-            inventory.Insert(second, 2, 0, out _);
+            player.Inventory.Insert(first, 1, 0, out _);
+            player.Inventory.Insert(second, 2, 0, out _);
             // Attempt the conflicting placement.
-            int result = inventory.Insert(incoming, 1, 0, out ItemInstance? displaced);
+            int result = player.Inventory.Insert(incoming, 1, 0, out ItemInstance? displaced);
 
             // The player should keep the stats from the existing items only.
             AssertPlayerStats(player, (StatType.ATK_FLAT, 2f), (StatType.HP_FLAT, 2f));
             // The operation should report a conflict because multiple items overlap.
             Assert.Equal(-1, result);
             Assert.Null(displaced);
-            Assert.Same(first, inventory._inventory[0][1]);
-            Assert.Same(second, inventory._inventory[0][2]);
+            Assert.Same(first, player.Inventory.ItemMatrix[0][1]);
+            Assert.Same(second, player.Inventory.ItemMatrix[0][2]);
         }
         finally
         {
@@ -469,13 +455,10 @@ public class UnitTest1
             // Create two single-tile items.
             ItemInstance first = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance second = ItemDatabase.instance.CreateInstance("single_tile");
-            Inventory inventory = new(4, 4);
             Player player = new();
-            inventory.AttachPlayer(player);
-
             // Insert both items at different coordinates.
-            int firstResult = inventory.Insert(first, 0, 0, out ItemInstance? firstDisplaced);
-            int secondResult = inventory.Insert(second, 2, 0, out ItemInstance? secondDisplaced);
+            int firstResult = player.Inventory.Insert(first, 0, 0, out ItemInstance? firstDisplaced);
+            int secondResult = player.Inventory.Insert(second, 2, 0, out ItemInstance? secondDisplaced);
 
             // Both insertions should succeed without displacement.
             Assert.Equal(0, firstResult);
@@ -484,8 +467,8 @@ public class UnitTest1
             // The player should gain the combined stats from both items.
             AssertPlayerStats(player, (StatType.ATK_FLAT, 2f), (StatType.HP_FLAT, 2f));
             Assert.Null(secondDisplaced);
-            Assert.Same(first, inventory._inventory[0][0]);
-            Assert.Same(second, inventory._inventory[0][2]);
+            Assert.Same(first, player.Inventory.ItemMatrix[0][0]);
+            Assert.Same(second, player.Inventory.ItemMatrix[0][2]);
         }
         finally
         {
@@ -506,14 +489,12 @@ public class UnitTest1
             ItemInstance first = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance second = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance third = ItemDatabase.instance.CreateInstance("double_tile");
-            Inventory inventory = new(5, 5);
             Player player = new();
-            inventory.AttachPlayer(player);
 
             // Place each item one after another.
-            int firstResult = inventory.Insert(first, 0, 0, out _);
-            int secondResult = inventory.Insert(second, 2, 0, out _);
-            int thirdResult = inventory.Insert(third, 0, 2, out ItemInstance? displaced);
+            int firstResult = player.Inventory.Insert(first, 0, 0, out _);
+            int secondResult = player.Inventory.Insert(second, 2, 0, out _);
+            int thirdResult = player.Inventory.Insert(third, 0, 2, out ItemInstance? displaced);
 
             // All insertions should succeed and keep the items in place.
             Assert.Equal(0, firstResult);
@@ -522,10 +503,10 @@ public class UnitTest1
             // The player should reflect the stats from all three items.
             AssertPlayerStats(player, (StatType.ATK_FLAT, 4f), (StatType.HP_FLAT, 4f));
             Assert.Null(displaced);
-            Assert.Same(first, inventory._inventory[0][0]);
-            Assert.Same(second, inventory._inventory[0][2]);
-            Assert.Same(third, inventory._inventory[2][0]);
-            Assert.Same(third, inventory._inventory[2][1]);
+            Assert.Same(first, player.Inventory.ItemMatrix[0][0]);
+            Assert.Same(second, player.Inventory.ItemMatrix[0][2]);
+            Assert.Same(third, player.Inventory.ItemMatrix[2][0]);
+            Assert.Same(third, player.Inventory.ItemMatrix[2][1]);
         }
         finally
         {
@@ -545,14 +526,12 @@ public class UnitTest1
             // Create the original and incoming single-tile items.
             ItemInstance original = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance incoming = ItemDatabase.instance.CreateInstance("single_tile");
-            Inventory inventory = new(4, 4);
             Player player = new();
-            inventory.AttachPlayer(player);
 
             // Place the original item, then replace it and relocate the displaced item.
-            inventory.Insert(original, 0, 0, out _);
-            int replaceResult = inventory.Insert(incoming, 0, 0, out ItemInstance? displaced);
-            int relocateResult = inventory.Insert(displaced!, 3, 0, out ItemInstance? secondDisplaced);
+            player.Inventory.Insert(original, 0, 0, out _);
+            int replaceResult = player.Inventory.Insert(incoming, 0, 0, out ItemInstance? displaced);
+            int relocateResult = player.Inventory.Insert(displaced!, 3, 0, out ItemInstance? secondDisplaced);
 
             // The replacement should report one displaced item and the relocation should succeed.
             Assert.Equal(0, replaceResult);
@@ -561,7 +540,7 @@ public class UnitTest1
             // The player should still reflect the active single-tile item stats.
             AssertPlayerStats(player, (StatType.ATK_FLAT, 2f), (StatType.HP_FLAT, 2f));
             Assert.Null(secondDisplaced);
-            Assert.Same(original, inventory._inventory[0][3]);
+            Assert.Same(original, player.Inventory.ItemMatrix[0][3]);
         }
         finally
         {
@@ -582,15 +561,13 @@ public class UnitTest1
             ItemInstance first = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance second = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance third = ItemDatabase.instance.CreateInstance("single_tile");
-            Inventory inventory = new(5, 5);
             Player player = new();
-            inventory.AttachPlayer(player);
 
             // Insert the first two items, then replace the first one and relocate it.
-            inventory.Insert(first, 0, 0, out _);
-            inventory.Insert(second, 1, 0, out _);
-            int replaceResult = inventory.Insert(third, 0, 0, out ItemInstance? displaced);
-            int relocateResult = inventory.Insert(displaced!, 2, 0, out ItemInstance? secondDisplaced);
+            player.Inventory.Insert(first, 0, 0, out _);
+            player.Inventory.Insert(second, 1, 0, out _);
+            int replaceResult = player.Inventory.Insert(third, 0, 0, out ItemInstance? displaced);
+            int relocateResult = player.Inventory.Insert(displaced!, 2, 0, out ItemInstance? secondDisplaced);
 
             Assert.Equal(0, replaceResult);
             Assert.Same(first, displaced);
@@ -598,9 +575,9 @@ public class UnitTest1
             // The player should reflect the three active single-tile items in the inventory.
             AssertPlayerStats(player, (StatType.ATK_FLAT, 3f), (StatType.HP_FLAT, 3f));
             Assert.Null(secondDisplaced);
-            Assert.Same(first, inventory._inventory[0][2]);
-            Assert.Same(second, inventory._inventory[0][1]);
-            Assert.Same(third, inventory._inventory[0][0]);
+            Assert.Same(first, player.Inventory.ItemMatrix[0][2]);
+            Assert.Same(second, player.Inventory.ItemMatrix[0][1]);
+            Assert.Same(third, player.Inventory.ItemMatrix[0][0]);
         }
         finally
         {
@@ -620,14 +597,12 @@ public class UnitTest1
             // Create the items involved in the replacement.
             ItemInstance existing = ItemDatabase.instance.CreateInstance("single_tile");
             ItemInstance incoming = ItemDatabase.instance.CreateInstance("single_tile");
-            Inventory inventory = new(2, 2);
             Player player = new();
-            inventory.AttachPlayer(player);
-
+    
             // Place the original item, then replace it and attempt to move the displaced one out of range.
-            inventory.Insert(existing, 0, 0, out _);
-            int replaceResult = inventory.Insert(incoming, 0, 0, out ItemInstance? displaced);
-            int relocateResult = inventory.Insert(displaced!, 2, 0, out ItemInstance? secondDisplaced);
+            player.Inventory.Insert(existing, 0, 0, out _);
+            int replaceResult = player.Inventory.Insert(incoming, 0, 0, out ItemInstance? displaced);
+            int relocateResult = player.Inventory.Insert(displaced!, 2, 0, out ItemInstance? secondDisplaced);
 
             // The replacement should report one displaced item and the relocation should fail.
             Assert.Equal(0, replaceResult);
@@ -658,9 +633,7 @@ public class UnitTest1
         weaponDefinition.BaseStats[StatType.ATK_FLAT] = 10f;
 
         ItemInstance weapon = new(weaponDefinition);
-        Inventory inventory = new(3, 3);
         Player player = new();
-        inventory.AttachPlayer(player);
 
         // The player should start with no active stat bonus before anything is equipped.
         AssertPlayerStats(player, (StatType.ATK_FLAT, 0f));
@@ -675,14 +648,14 @@ public class UnitTest1
 
         Assert.True(cursor.Click(player.Stash, weapon));
         Assert.Same(weapon, cursor.CurrentItem);
-        Assert.True(cursor.Click(inventory, 0, 0));
+        Assert.True(cursor.Click(player.Inventory, 0, 0));
         Assert.Null(cursor.CurrentItem);
 
         Assert.False(player.Stash.Contains(weapon));
         AssertPlayerStats(player, (StatType.ATK_FLAT, 10f));
 
         // Moving the equipped weapon back to the stash should remove the active stat bonus again.
-        bool movedToStash = inventory.MoveItemToStash(weapon, player.Stash);
+        bool movedToStash = player.Inventory.MoveItemToStash(weapon, player.Stash);
 
         Assert.True(movedToStash);
         Assert.True(player.Stash.Contains(weapon));
@@ -704,9 +677,7 @@ public class UnitTest1
         weaponDefinition.BaseStats[StatType.ATK_FLAT] = 10f;
 
         ItemInstance weapon = new(weaponDefinition);
-        Inventory inventory = new(3, 3);
         Player player = new();
-        inventory.AttachPlayer(player);
         player.Stash.Add(weapon);
 
         Cursor cursor = new();
@@ -715,9 +686,9 @@ public class UnitTest1
         Assert.Same(weapon, cursor.CurrentItem);
         Assert.False(player.Stash.Contains(weapon));
 
-        Assert.True(cursor.Click(inventory, 0, 0));
+        Assert.True(cursor.Click(player.Inventory, 0, 0));
         Assert.Null(cursor.CurrentItem);
-        Assert.Same(weapon, inventory._inventory[0][0]);
+        Assert.Same(weapon, player.Inventory.ItemMatrix[0][0]);
         AssertPlayerStats(player, (StatType.ATK_FLAT, 10f));
     }
 
@@ -748,18 +719,16 @@ public class UnitTest1
 
         ItemInstance firstWeapon = new(firstDefinition);
         ItemInstance secondWeapon = new(secondDefinition);
-        Inventory inventory = new(3, 3);
         Player player = new();
-        inventory.AttachPlayer(player);
 
-        inventory.Insert(firstWeapon, 0, 0, out _);
+        player.Inventory.Insert(firstWeapon, 0, 0, out _);
         player.Stash.Add(secondWeapon);
 
         Cursor cursor = new();
         Assert.True(cursor.Click(player.Stash, secondWeapon));
-        Assert.True(cursor.Click(inventory, 0, 0));
+        Assert.True(cursor.Click(player.Inventory, 0, 0));
 
-        Assert.Same(secondWeapon, inventory._inventory[0][0]);
+        Assert.Same(secondWeapon, player.Inventory.ItemMatrix[0][0]);
         Assert.Same(firstWeapon, cursor.CurrentItem);
         AssertPlayerStats(player, (StatType.ATK_FLAT, 12f));
     }
@@ -793,12 +762,10 @@ public class UnitTest1
         ItemInstance existingB = new(smallDefinition);
         ItemInstance wideWeapon = new(wideDefinition);
 
-        Inventory inventory = new(3, 3);
         Player player = new();
-        inventory.AttachPlayer(player);
 
-        inventory.Insert(existingA, 0, 0, out _);
-        inventory.Insert(existingB, 1, 0, out _);
+        player.Inventory.Insert(existingA, 0, 0, out _);
+        player.Inventory.Insert(existingB, 1, 0, out _);
 
         player.Stash.Add(wideWeapon);
         Cursor cursor = new();
@@ -807,12 +774,12 @@ public class UnitTest1
         Assert.True(cursor.HasItem());
         Assert.False(player.Stash.Contains(wideWeapon));
 
-        bool placed = cursor.Click(inventory, 0, 0);
+        bool placed = cursor.Click(player.Inventory, 0, 0);
 
         Assert.False(placed);
         Assert.Same(wideWeapon, cursor.CurrentItem);
-        Assert.Same(existingA, inventory._inventory[0][0]);
-        Assert.Same(existingB, inventory._inventory[0][1]);
+        Assert.Same(existingA, player.Inventory.ItemMatrix[0][0]);
+        Assert.Same(existingB, player.Inventory.ItemMatrix[0][1]);
         AssertPlayerStats(player, (StatType.ATK_FLAT, 10f));
     }
 
@@ -829,15 +796,15 @@ public class UnitTest1
         };
 
         ItemInstance gem = new(gemDefinition);
-        Inventory inventory = new(3, 3);
+        Player player = new();
 
         // A gem should be rejected by the regular inventory because gem placement is only supported by the gem table.
-        int result = inventory.Insert(gem, 0, 0, out ItemInstance? displaced);
+        int result = player.Inventory.Insert(gem, 0, 0, out ItemInstance? displaced);
 
         // The insert operation should report the invalid placement code and leave the slot empty.
         Assert.Equal(-2, result);
         Assert.Null(displaced);
-        Assert.Same(ItemInstance.EMPTY_SLOT, inventory._inventory[0][0]);
+        Assert.Same(ItemInstance.EMPTY_SLOT, player.Inventory.ItemMatrix[0][0]);
     }
 
     [Fact]
@@ -876,7 +843,7 @@ public class UnitTest1
         int gemInsertResult = gemSlot.Insert(gem, 0, 1, out ItemInstance? gemDisplaced);
         Assert.Equal(-1, gemInsertResult);
         Assert.Null(gemDisplaced);
-        Assert.Same(gem, gemSlot._inventory[0][0]);
+        Assert.Same(gem, gemSlot.ItemMatrix[0][0]);
 
         // The gem can be queued onto the weapon when the socket count allows it.
         bool applied = false;
@@ -938,7 +905,7 @@ public class UnitTest1
         Assert.True(table.ApplyGem());
         Assert.Single(weapon.SocketedGems);
         Assert.Same(gem, weapon.SocketedGems[0]);
-        Assert.Same(ItemInstance.EMPTY_SLOT, gemSlot._inventory[0][0]);
+        Assert.Same(ItemInstance.EMPTY_SLOT, gemSlot.ItemMatrix[0][0]);
 
         // Closing the table should move the item with applied gem to the player's stash
         // and keep the gem attached.
@@ -950,8 +917,8 @@ public class UnitTest1
         Assert.Same(gem, weapon.SocketedGems[0]);
         
         // The table inventories should be cleared
-        Assert.Same(ItemInstance.EMPTY_SLOT, itemSlot._inventory[0][0]);
-        Assert.Same(ItemInstance.EMPTY_SLOT, gemSlot._inventory[0][0]);
+        Assert.Same(ItemInstance.EMPTY_SLOT, itemSlot.ItemMatrix[0][0]);
+        Assert.Same(ItemInstance.EMPTY_SLOT, gemSlot.ItemMatrix[0][0]);
     }
 
     [Fact]
@@ -999,8 +966,8 @@ public class UnitTest1
         Assert.Empty(weapon.SocketedGems);
         
         // The table inventories should be cleared
-        Assert.Same(ItemInstance.EMPTY_SLOT, table.ItemSlot._inventory[0][0]);
-        Assert.Same(ItemInstance.EMPTY_SLOT, table.GemSlot._inventory[0][0]);
+        Assert.Same(ItemInstance.EMPTY_SLOT, table.ItemSlot.ItemMatrix[0][0]);
+        Assert.Same(ItemInstance.EMPTY_SLOT, table.GemSlot.ItemMatrix[0][0]);
     }
 
     [Fact]
@@ -1013,25 +980,23 @@ public class UnitTest1
             ItemDatabase.instance.Initialize(filePath);
             ItemInstance weapon = ItemDatabase.instance.CreateInstance("crossblade");
             ItemInstance helmet = ItemDatabase.instance.CreateInstance("studded_helmet");
-            Inventory inventory = new(6, 6);
             Player player = new();
 
-            inventory.AttachPlayer(player);
 
             // Adding the weapon should raise attack and crit chance.
-            inventory.Insert(weapon, 0, 0, out _);
+            player.Inventory.Insert(weapon, 0, 0, out _);
             AssertPlayerStats(player, (StatType.ATK_FLAT, 18f), (StatType.CRIT_CHANCE_FLAT, 1.5f));
 
             // Adding the helmet should add health while keeping the weapon buffs active.
-            inventory.Insert(helmet, 2, 3, out _);
+            player.Inventory.Insert(helmet, 2, 3, out _);
             AssertPlayerStats(player, (StatType.ATK_FLAT, 18f), (StatType.CRIT_CHANCE_FLAT, 1.5f), (StatType.HP_FLAT, 22f));
 
             // Removing the weapon should remove its attack and crit buffs.
-            inventory.RemoveItem(weapon);
+            player.Inventory.RemoveItem(weapon);
             AssertPlayerStats(player, (StatType.HP_FLAT, 22f));
 
             // Removing the helmet should leave the player with no active item buffs.
-            inventory.RemoveItem(helmet);
+            player.Inventory.RemoveItem(helmet);
             AssertPlayerStats(player, (StatType.ATK_FLAT, 0f), (StatType.CRIT_CHANCE_FLAT, 0f), (StatType.HP_FLAT, 0f));
         }
         finally

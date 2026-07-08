@@ -130,15 +130,15 @@ public class GemApplicationTests
     private void AssertItemInGrid(GridInventory grid, ItemInstance expectedItem)
     {
         bool itemPresent = false;
-        for (int y = 0; y < grid._inventory.Count; y++)
+        for (int y = 0; y < grid.ItemMatrix.Count; y++)
         {
-            for (int x = 0; x < grid._inventory[y].Count; x++)
+            for (int x = 0; x < grid.ItemMatrix[y].Count; x++)
             {
-                if (ReferenceEquals(grid._inventory[y][x], expectedItem))
+                if (ReferenceEquals(grid.ItemMatrix[y][x], expectedItem))
                 {
                     itemPresent = true;
                 }
-                else if(!ReferenceEquals(grid._inventory[y][x], ItemInstance.EMPTY_SLOT))
+                else if(!ReferenceEquals(grid.ItemMatrix[y][x], ItemInstance.EMPTY_SLOT))
                 {
                     Assert.Fail($"Unexpected item found in grid at position ({x}, {y}).");
                 }
@@ -160,7 +160,7 @@ public class GemApplicationTests
 
     private void IsGridEmpty(GridInventory grid)
     {
-        foreach (var row in grid._inventory)
+        foreach (var row in grid.ItemMatrix)
         {
             foreach (var item in row)
             {
@@ -253,6 +253,42 @@ public class GemApplicationTests
 
         int insertResult = gemApplyTable.GemSlot.Insert(testItems[TestItemType.SingleCell], 0, 0, out _);
         Assert.Equal(-1, insertResult);
+    }
+
+    [Fact]
+    public void TestGemApplicationWithNoItem()
+    {
+        var player = new Player();
+        GemApplyTable gemApplyTable = new GemApplyTable(player, 5, 5, 2, 2);
+
+        Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
+
+        // Place a crit gem in the gem slot without placing any item in the item slot.
+        gemApplyTable.GemSlot.Insert(testItems[TestItemType.CritGem], 0, 0, out _);
+        AssertItemStats(testItems[TestItemType.CritGem], (StatType.CRIT_CHANCE_FLAT, 5f));
+
+        // Attempt to apply the gem. This should fail because there is no item to apply it to.
+        bool result = gemApplyTable.ApplyGem();
+        Assert.False(result);
+        AssertItemStats(testItems[TestItemType.CritGem], (StatType.CRIT_CHANCE_FLAT, 5f));
+    }
+
+    [Fact]
+    public void TestGemApplicationWithNoGem()
+    {
+        var player = new Player();
+        GemApplyTable gemApplyTable = new GemApplyTable(player, 5, 5, 2, 2);
+
+        Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
+
+        // Place a single cell item in the item slot without placing any gem in the gem slot.
+        gemApplyTable.ItemSlot.Insert(testItems[TestItemType.SingleCell], 0, 0, out _);
+        AssertItemStats(testItems[TestItemType.SingleCell], (StatType.ATK_FLAT, 10f));
+
+        // Attempt to apply the gem. This should fail because there is no gem to apply to the item.
+        bool result = gemApplyTable.ApplyGem();
+        Assert.False(result);
+        AssertItemStats(testItems[TestItemType.SingleCell], (StatType.ATK_FLAT, 10f));
     }
 
     [Fact]

@@ -20,7 +20,7 @@ public class GemApplyTableGemSlot : GridInventory
 
         bool isEmpty = true;
 
-        foreach (var row in _inventory)
+        foreach (var row in _itemMatrix)
         {
             if (row.Any(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT)))
             {

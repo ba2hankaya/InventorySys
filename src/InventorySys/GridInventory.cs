@@ -9,6 +9,9 @@ public class GridInventory
     protected List<List<ItemInstance>> _itemMatrix;
     public IReadOnlyList<IReadOnlyList<ItemInstance>> ItemMatrix => _itemMatrix;
 
+    public int SizeX { get; private set; }
+    public int SizeY {get; private set;} 
+
     public GridInventory(int size_x, int size_y)
     {
         _itemMatrix = new List<List<ItemInstance>>(size_y);
@@ -16,6 +19,23 @@ public class GridInventory
         {
             _itemMatrix.Add([.. Enumerable.Repeat(ItemInstance.EMPTY_SLOT, size_x)]);
         }
+        SizeX = size_x;
+        SizeY = size_y;
+    }
+
+    public void AddRow()
+    {
+        _itemMatrix.Add([.. Enumerable.Repeat(ItemInstance.EMPTY_SLOT, SizeX)]);
+        SizeY++;
+    }
+
+    public void AddColumn()
+    {
+        foreach (var row in _itemMatrix)
+        {
+            row.Add(ItemInstance.EMPTY_SLOT);
+        }
+        SizeX++;
     }
 
     public virtual int Insert(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem)
@@ -61,7 +81,14 @@ public class GridInventory
             return -1;
         }
 
-        List<ItemInstance> coinciding = GetCoincidingItems(instance, pos_x, pos_y, out var count);
+        if(!IsItemInBounds(instance, pos_x, pos_y, SizeX, SizeY))
+        {
+            return -1;
+        }
+
+        List<ItemInstance> coinciding = GetCoincidingItems(instance, pos_x, pos_y);
+        int count = coinciding.Count;
+
         List<Coordinate> coordinates = GetOverlappingCoordinates(instance, pos_x, pos_y);
 
         switch (count)
@@ -87,7 +114,16 @@ public class GridInventory
         }
     }
 
-    protected List<ItemInstance> GetCoincidingItems(ItemInstance instance, int pos_x, int pos_y, out int count)
+    protected static bool IsItemInBounds(ItemInstance instance, int pos_x, int pos_y, int gridSizeX, int gridSizeY)
+    {
+        int[,] shape = instance.GetShape();
+        int shapeRowCount = shape.GetLength(0);
+        int shapeColCount = shape.GetLength(1);
+
+        return (shapeRowCount + pos_y <= gridSizeY) && (shapeColCount + pos_x <= gridSizeX);
+    }
+
+    protected List<ItemInstance> GetCoincidingItems(ItemInstance instance, int pos_x, int pos_y)
     {
         HashSet<ItemInstance> set = new();
         List<Coordinate> coordinates = GetOverlappingCoordinates(instance, pos_x, pos_y);
@@ -104,7 +140,6 @@ public class GridInventory
             }
         }
 
-        count = set.Count;
         return set.ToList();
     }
 

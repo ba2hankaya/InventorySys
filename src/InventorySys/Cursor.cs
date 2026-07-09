@@ -4,35 +4,51 @@ public class Cursor
 
     public bool Click(Stash stash, ItemInstance item)
     {
-        if (stash is null || item is null || CurrentItem is not null)
+        if (stash is null || item is null) 
         {
             return false;
         }
 
-        if (!stash.Remove(item))
+        if(CurrentItem is not null)
         {
-            return false;
+            stash.Add(CurrentItem);
+            CurrentItem = null;
+            return true;
         }
-
-        CurrentItem = item;
-        return true;
+        else
+        {
+            if (!stash.Remove(item))
+            {
+                return false;
+            }
+            CurrentItem = item;
+            return true;
+        }
     }
 
     public bool Click(GridInventory inventory, int pos_x, int pos_y)
     {
-        if (inventory is null || CurrentItem is null)
+        if (inventory is null)
         {
             return false;
         }
 
-        int result = inventory.Insert(CurrentItem, pos_x, pos_y, out ItemInstance? displacedItem);
-        if (result != 0 && result != 1)
+        if (CurrentItem is null)
         {
-            return false;
+            CurrentItem = inventory.RemoveItemAt(pos_x, pos_y);
+            return true;
         }
+        else
+        {
+            int result = inventory.Insert(CurrentItem, pos_x, pos_y, out ItemInstance? displacedItem);
+            if (result != 0 && result != 1)
+            {
+                return false;
+            }
 
-        CurrentItem = displacedItem;
-        return true;
+            CurrentItem = displacedItem;
+            return true;
+        }
     }
 
     public bool HasItem() => CurrentItem is not null;

@@ -269,6 +269,76 @@ public class GridInventoryTests
     }
 
     [Fact]
+    public void AddColumnOnEmptyInventoryKeepsEmptyLayout()
+    {
+        GridInventory inventory = new(2, 2);
+
+        inventory.AddColumn();
+
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 0, 0, 0 },
+            new List<int> { 0, 0, 0 }
+        }, new Dictionary<int, ItemInstance>()));
+        Assert.Equal(3, inventory.SizeX);
+        Assert.Equal(2, inventory.SizeY);
+    }
+
+    [Fact]
+    public void AddRowOnEmptyInventoryKeepsEmptyLayout()
+    {
+        GridInventory inventory = new(2, 2);
+
+        inventory.AddRow();
+
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 0, 0 },
+            new List<int> { 0, 0 },
+            new List<int> { 0, 0 }
+        }, new Dictionary<int, ItemInstance>()));
+        Assert.Equal(2, inventory.SizeX);
+        Assert.Equal(3, inventory.SizeY);
+    }
+
+    [Fact]
+    public void AddColumnAllowsPlacingItemInNewColumn()
+    {
+        Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
+        GridInventory inventory = new(2, 2);
+        inventory.AddColumn();
+
+        int result = inventory.Insert(testItems[TestItemType.SingleCell], 2, 0, out ItemInstance? displacedItem);
+
+        Assert.Equal(0, result);
+        Assert.Null(displacedItem);
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 0, 0, 1 },
+            new List<int> { 0, 0, 0 }
+        }, new Dictionary<int, ItemInstance> {
+            { 1, testItems[TestItemType.SingleCell] }
+        }));
+    }
+
+    [Fact]
+    public void AddRowAllowsPlacingItemInNewRow()
+    {
+        Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
+        GridInventory inventory = new(2, 2);
+        inventory.AddRow();
+
+        int result = inventory.Insert(testItems[TestItemType.SingleCell], 0, 2, out ItemInstance? displacedItem);
+
+        Assert.Equal(0, result);
+        Assert.Null(displacedItem);
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 0, 0 },
+            new List<int> { 0, 0 },
+            new List<int> { 1, 0 }
+        }, new Dictionary<int, ItemInstance> {
+            { 1, testItems[TestItemType.SingleCell] }
+        }));
+    }
+
+    [Fact]
     public void DisplacementAndPlacement()
     {
         

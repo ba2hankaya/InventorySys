@@ -22,7 +22,29 @@ public class Inventory : GridInventory
             RecalculatePlayerStats();
         }
 
+        SubscribeToItemStatsChanged(instance);
+
         return result;
+    }
+
+    private void SubscribeToItemStatsChanged(ItemInstance instance)
+    {
+        if (instance is null)
+        {
+            return;
+        }
+
+        instance.OnStatsChanged += RecalculatePlayerStats;
+    }
+
+    private void UnsubscribeFromItemStatsChanged(ItemInstance instance)
+    {
+        if (instance is null)
+        {
+            return;
+        }
+
+        instance.OnStatsChanged -= RecalculatePlayerStats;
     }
 
     public override ItemInstance? RemoveItem(ItemInstance instance)
@@ -30,6 +52,7 @@ public class Inventory : GridInventory
         ItemInstance? removed = base.RemoveItem(instance);
         if (removed is not null)
         {
+            UnsubscribeFromItemStatsChanged(instance);
             RecalculatePlayerStats();
         }
 

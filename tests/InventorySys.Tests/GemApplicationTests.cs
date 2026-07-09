@@ -257,4 +257,23 @@ public class GemApplicationTests
 
         Assert.True(player.Stash.Items.Count == 1, "There should be exactly one item in the stash after closing the gem application table.");
     }
+
+    [Fact]
+    public void SocketingAndRemovingGemUpdatesItemStats()
+    {
+        var player = new Player();
+        var testItems = createTestItems();
+        var item = testItems[TestItemType.Tetris];
+        var gem = testItems[TestItemType.CritGem];
+
+        AssertItemStats(item, (StatType.ATK_FLAT, 30f));
+
+        item.SocketGem(gem);
+        Assert.Contains(item.SocketedGems, socketedGem => ReferenceEquals(socketedGem, gem));
+        AssertItemStats(item, (StatType.ATK_FLAT, 30f), (StatType.CRIT_CHANCE_FLAT, 5f));
+
+        item.RemoveSocketedGem(gem);
+        Assert.Empty(item.SocketedGems);
+        AssertItemStats(item, (StatType.ATK_FLAT, 30f));
+    }
 }

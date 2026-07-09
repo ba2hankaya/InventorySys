@@ -6,13 +6,17 @@ public class ItemInstance
     public ItemDefinition ItemDefinition {get;}
 
     public static Int32 UniqueId {get; private set;} = 0;
-    public string Prefix {get; set; } = "";
+    public string Prefix {get; private set; } = "";
 
     // BonusStats are temporary modifiers applied directly to this instance, such as enchantments or affixes.
-    public Dictionary<StatType, float> BonusStats {get;set;} = new();
+    private Dictionary<StatType, float> _bonusStats = new();
+    public IReadOnlyDictionary<StatType, float> BonusStats => _bonusStats; 
     // Socketed gems contribute their own base stats to the item while they are attached.
-    public List<ItemInstance> SocketedGems { get; } = new();
+    private List<ItemInstance> _socketedGems { get; } = new();
+    public IReadOnlyList<ItemInstance> SocketedGems => _socketedGems;
     public string DisplayName => string.IsNullOrEmpty(Prefix) ? ItemDefinition.Name : $"{Prefix} {ItemDefinition.Name}";
+
+    public Action? OnStatsChanged {get; set;}
 
     public ItemInstance(ItemDefinition definition)
     {
@@ -22,7 +26,7 @@ public class ItemInstance
         // Guarantee EVERY bonus stat starts at 0
         foreach (StatType stat in Enum.GetValues(typeof(StatType)))
         {
-            BonusStats[stat] = 0;
+            _bonusStats[stat] = 0;
         }
 
         UniqueId++;
@@ -36,7 +40,7 @@ public class ItemInstance
         foreach (StatType stat in Enum.GetValues(typeof(StatType)))
         {
             float baseValue = ItemDefinition.BaseStats[stat];
-            float bonusValue = BonusStats[stat];
+            float bonusValue = _bonusStats[stat];
             float totalValue = baseValue + bonusValue;
 
             if(totalValue == 0){continue;}
@@ -56,13 +60,8 @@ public class ItemInstance
         foreach (StatType stat in Enum.GetValues(typeof(StatType)))
         {
             float baseValue = ItemDefinition.BaseStats[stat];
-            float bonusValue = BonusStats[stat];
+            float bonusValue = _bonusStats[stat];
             float totalValue = baseValue + bonusValue;
-
-            foreach (var gem in SocketedGems)
-            {
-                totalValue += gem.ItemDefinition.BaseStats[stat];
-            }
 
             stats[stat] = totalValue;
         }
@@ -75,4 +74,28 @@ public class ItemInstance
         // The shape comes from the underlying definition so item placement rules stay centralized.
         return ItemDefinition.Shape;
     }
+
+    public void SocketGem(ItemInstance gem)
+    {
+        // Only allow gems to be socketed if the item has available sockets.
+        if (SocketedGems.Count < ItemDefinition.MaxGemSocketCount)
+        {
+            _socketedGems.Add(gem);
+            foreach (StatType stat in Enum.GetValues(typeof(StatType)))
+            {
+                _bonusStats[stat] += gem.ItemDefinition.BaseStats[stat];
+            }
+            OnStatsChanged?.Invoke();
+        }
+    }
+
+    public void RemoveSocketedGem(ItemInstance gem)
+    {
+        _socketedGems.Remove(gem);
+        foreach (StatType stat in Enum.GetValues(typeof(StatType)))
+        {
+            _bonusStats[stat] -= gem.ItemDefinition.BaseStats[stat];
+        }
+        OnStatsChanged?.Invoke();
+    }   
 }

@@ -176,7 +176,7 @@ public class InventoryPlayerStashTests
         var player = new Player();
         var Items = createTestItems();
         var item = Items[TestItemType.Tetris];
-        item.SocketedGems.Add(Items[TestItemType.CritGem]);
+        item.SocketGem(Items[TestItemType.CritGem]);
         player.Inventory.Insert(item, 0, 0, out _);
         AssertPlayerStats(player, (StatType.ATK_FLAT, 30f), (StatType.CRIT_CHANCE_FLAT, 5f));
     }
@@ -187,7 +187,7 @@ public class InventoryPlayerStashTests
         var player = new Player();
         var Items = createTestItems();
         var item = Items[TestItemType.Tetris];
-        item.SocketedGems.Add(Items[TestItemType.CritGem]);
+        item.SocketGem(Items[TestItemType.CritGem]);
         player.Inventory.Insert(item, 0, 0, out _);
         AssertPlayerStats(player, (StatType.ATK_FLAT, 30f), (StatType.CRIT_CHANCE_FLAT, 5f));
         player.Inventory.MoveItemToStash(item, player.Stash);
@@ -200,7 +200,7 @@ public class InventoryPlayerStashTests
         var player = new Player();
         var Items = createTestItems();
         var item = Items[TestItemType.Tetris];
-        item.SocketedGems.Add(Items[TestItemType.CritGem]);
+        item.SocketGem(Items[TestItemType.CritGem]);
         player.Stash.Add(item);
         AssertPlayerStats(player, (StatType.ATK_FLAT, 0f), (StatType.CRIT_CHANCE_FLAT, 0f));
         player.Stash.SendItemToInventory(item, player.Inventory);
@@ -213,12 +213,33 @@ public class InventoryPlayerStashTests
         var player = new Player();
         var Items = createTestItems();
         var item = Items[TestItemType.WeirdShape];
-        item.SocketedGems.Add(Items[TestItemType.HealthGem]);
-        item.SocketedGems.Add(Items[TestItemType.AttackGem]);
+        item.SocketGem(Items[TestItemType.HealthGem]);
+        item.SocketGem(Items[TestItemType.AttackGem]);
         player.Inventory.Insert(item, 0, 0, out _);
         AssertPlayerStats(player, (StatType.HP_FLAT, 55f), (StatType.ATK_FLAT, 5f));
         player.Inventory.MoveItemToStash(item, player.Stash);
         AssertPlayerStats(player, (StatType.HP_FLAT, 0f), (StatType.ATK_FLAT, 0f));
+    }
+
+    [Fact]
+    public void SocketingAndRemovingGemUpdatesItemAndPlayerStatsWhenEquipped()
+    {
+        var player = new Player();
+        var items = createTestItems();
+        var item = items[TestItemType.Tetris];
+        var gem = items[TestItemType.CritGem];
+
+        player.Inventory.Insert(item, 0, 0, out _);
+        AssertItemStats(item, (StatType.ATK_FLAT, 30f));
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 30f));
+
+        item.SocketGem(gem);
+        AssertItemStats(item, (StatType.ATK_FLAT, 30f), (StatType.CRIT_CHANCE_FLAT, 5f));
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 30f), (StatType.CRIT_CHANCE_FLAT, 5f));
+
+        item.RemoveSocketedGem(gem);
+        AssertItemStats(item, (StatType.ATK_FLAT, 30f));
+        AssertPlayerStats(player, (StatType.ATK_FLAT, 30f));
     }
 
     [Fact]

@@ -47,7 +47,7 @@ public class GemApplyTable
         {
             return false;
         }
-        item.SocketedGems.Add(gem);
+        item.SocketGem(gem);
         placedGems.Remove(gem);
         GemSlot.RemoveItem(gem);
 

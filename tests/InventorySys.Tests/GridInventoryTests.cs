@@ -269,6 +269,134 @@ public class GridInventoryTests
     }
 
     [Fact]
+    public void RotateClockwiseSingleItemUsesRotatedShapeInInventory()
+    {
+        Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
+        GridInventory inventory = new(3, 3);
+        ItemInstance? displacedItem = null;
+
+        testItems[TestItemType.Tetris].RotateClockwise();
+
+        int result = inventory.Insert(testItems[TestItemType.Tetris], 0, 0, out displacedItem);
+
+        Assert.Equal(0, result);
+        Assert.Null(displacedItem);
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 1, 0, 0 },
+            new List<int> { 1, 1, 0 },
+            new List<int> { 1, 0, 0 }
+        }, new Dictionary<int, ItemInstance> {
+            { 1, testItems[TestItemType.Tetris] }
+        }));
+    }
+
+    [Fact]
+    public void RotateClockwiseMultipleItemsDisplaceOnCollision()
+    {
+        Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
+        GridInventory inventory = new(4, 3);
+        ItemInstance? displacedItem = null;
+
+        ItemInstance firstItem = testItems[TestItemType.DoubleCell];
+        firstItem.RotateClockwise();
+        int firstResult = inventory.Insert(firstItem, 0, 0, out displacedItem);
+
+        Assert.Equal(0, firstResult);
+        Assert.Null(displacedItem);
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 1, 0, 0, 0 },
+            new List<int> { 1, 0, 0, 0 },
+            new List<int> { 0, 0, 0, 0 }
+        }, new Dictionary<int, ItemInstance> {
+            { 1, firstItem }
+        }));
+
+        ItemInstance secondItem = testItems[TestItemType.Tetris];
+        secondItem.RotateClockwise();
+        int secondResult = inventory.Insert(secondItem, 0, 0, out displacedItem);
+
+        Assert.Equal(0, secondResult);
+        Assert.NotNull(displacedItem);
+        Assert.True(ReferenceEquals(displacedItem, firstItem));
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 2, 0, 0, 0 },
+            new List<int> { 2, 2, 0, 0 },
+            new List<int> { 2, 0, 0, 0 }
+        }, new Dictionary<int, ItemInstance> {
+            { 2, secondItem }
+        }));
+    }
+
+    [Fact]
+    public void RotateClockwiseMultipleTimesStillDisplacesOnCollision()
+    {
+        Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
+        GridInventory inventory = new(4, 2);
+        ItemInstance? displacedItem = null;
+
+        ItemInstance firstItem = testItems[TestItemType.DoubleCell];
+        firstItem.RotateClockwise();
+        firstItem.RotateClockwise();
+        firstItem.RotateClockwise();
+        int firstResult = inventory.Insert(firstItem, 0, 0, out displacedItem);
+
+        Assert.Equal(0, firstResult);
+        Assert.Null(displacedItem);
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 1, 0, 0, 0 },
+            new List<int> { 1, 0, 0, 0 }
+        }, new Dictionary<int, ItemInstance> {
+            { 1, firstItem }
+        }));
+
+        ItemInstance secondItem = testItems[TestItemType.Tetris];
+        secondItem.RotateClockwise();
+        secondItem.RotateClockwise();
+        int secondResult = inventory.Insert(secondItem, 0, 0, out displacedItem);
+
+        Assert.Equal(0, secondResult);
+        Assert.NotNull(displacedItem);
+        Assert.True(ReferenceEquals(displacedItem, firstItem));
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 2, 2, 2, 0 },
+            new List<int> { 0, 2, 0, 0 }
+        }, new Dictionary<int, ItemInstance> {
+            { 2, secondItem }
+        }));
+    }
+
+    [Fact]
+    public void RotatedItemsPlacedSideBySideDoNotCollide()
+    {
+        Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
+        GridInventory inventory = new(6, 3);
+        ItemInstance? displacedItem = null;
+
+        ItemInstance firstItem = testItems[TestItemType.DoubleCell];
+        firstItem.RotateClockwise();
+        int firstResult = inventory.Insert(firstItem, 2, 1, out displacedItem);
+
+        Assert.Equal(0, firstResult);
+        Assert.Null(displacedItem);
+
+        ItemInstance secondItem = testItems[TestItemType.Tetris];
+        secondItem.RotateClockwise();
+        secondItem.RotateClockwise();
+        int secondResult = inventory.Insert(secondItem, 2, 0, out displacedItem);
+
+        Assert.Equal(0, secondResult);
+        Assert.Null(displacedItem);
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 0, 0, 2, 2, 2, 0 },
+            new List<int> { 0, 0, 1, 2, 0, 0 },
+            new List<int> { 0, 0, 1, 0, 0, 0 }
+        }, new Dictionary<int, ItemInstance> {
+            { 1, firstItem },
+            { 2, secondItem }
+        }));
+    }
+
+    [Fact]
     public void AddColumnOnEmptyInventoryKeepsEmptyLayout()
     {
         GridInventory inventory = new(2, 2);

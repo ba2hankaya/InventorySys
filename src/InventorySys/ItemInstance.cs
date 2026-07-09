@@ -16,6 +16,16 @@ public class ItemInstance
     public IReadOnlyList<ItemInstance> SocketedGems => _socketedGems;
     public string DisplayName => string.IsNullOrEmpty(Prefix) ? ItemDefinition.Name : $"{Prefix} {ItemDefinition.Name}";
 
+    private int[,] _instanceShape;
+
+
+    private enum Orientation
+    {
+        Left,
+        Top, //default
+        Right,
+        Bottom
+    }
     public Action? OnStatsChanged {get; set;}
 
     public ItemInstance(ItemDefinition definition)
@@ -28,7 +38,7 @@ public class ItemInstance
         {
             _bonusStats[stat] = 0;
         }
-
+        _instanceShape = ItemDefinition.Shape;
         UniqueId++;
     }
 
@@ -72,7 +82,7 @@ public class ItemInstance
     public int[,] GetShape()
     {
         // The shape comes from the underlying definition so item placement rules stay centralized.
-        return ItemDefinition.Shape;
+        return _instanceShape;
     }
 
     public void SocketGem(ItemInstance gem)
@@ -98,4 +108,29 @@ public class ItemInstance
         }
         OnStatsChanged?.Invoke();
     }   
+
+    private T[,] RotateClockwise<T>(T[,] matrix)
+    {
+        int rows = matrix.GetLength(0);
+        int cols = matrix.GetLength(1);
+        
+        // Swap dimensions: new rows = old columns, new columns = old rows
+        T[,] rotated = new T[cols, rows];
+
+        for (int r = 0; r < rows; r++)
+        {
+            for (int c = 0; c < cols; c++)
+            {
+                // Map the old elements to their new rotated coordinates
+                rotated[c, rows - 1 - r] = matrix[r, c];
+            }
+        }
+
+        return rotated;
+    }
+
+    public void RotateClockwise()
+    {
+        _instanceShape = RotateClockwise(_instanceShape);
+    }
 }

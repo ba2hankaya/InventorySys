@@ -339,6 +339,34 @@ public class GridInventoryTests
     }
 
     [Fact]
+    public void RemoveItemAtRemovesItemAtCoordinates()
+    {
+        Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
+        GridInventory inventory = new(4, 4);
+
+        inventory.Insert(testItems[TestItemType.SingleCell], 1, 1, out _);
+        ItemInstance? removedItem = inventory.RemoveItemAt(1, 1);
+
+        Assert.True(ReferenceEquals(removedItem, testItems[TestItemType.SingleCell]));
+        Assert.True(MatchesLayout(inventory, new List<List<int>> {
+            new List<int> { 0, 0, 0, 0 },
+            new List<int> { 0, 0, 0, 0 },
+            new List<int> { 0, 0, 0, 0 },
+            new List<int> { 0, 0, 0, 0 }
+        }, new Dictionary<int, ItemInstance>()));
+    }
+
+    [Fact]
+    public void RemoveItemAtReturnsNullForEmptyOrOutOfBoundsCoordinates()
+    {
+        GridInventory inventory = new(2, 2);
+
+        Assert.Null(inventory.RemoveItemAt(0, 0));
+        Assert.Null(inventory.RemoveItemAt(-1, 0));
+        Assert.Null(inventory.RemoveItemAt(0, 2));
+    }
+
+    [Fact]
     public void DisplacementAndPlacement()
     {
         

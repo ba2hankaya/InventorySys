@@ -76,7 +76,13 @@ public class GridInventory
             return null;
         }
 
-        ItemInstance? removedItem = RemoveItem(_itemMatrix[pos_y][pos_x]);
+        ItemInstance itemAtPosition = _itemMatrix[pos_y][pos_x];
+        if (ReferenceEquals(itemAtPosition, ItemInstance.EMPTY_SLOT))
+        {
+            return null;
+        }
+
+        ItemInstance? removedItem = RemoveItem(itemAtPosition);
         return removedItem;
     }
 

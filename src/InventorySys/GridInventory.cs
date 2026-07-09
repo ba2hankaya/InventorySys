@@ -69,6 +69,17 @@ public class GridInventory
         return removedItem;
     }
 
+    public virtual ItemInstance? RemoveItemAt(int pos_x, int pos_y)
+    {
+        if (pos_x < 0 || pos_x >= SizeX || pos_y < 0 || pos_y >= SizeY)
+        {
+            return null;
+        }
+
+        ItemInstance? removedItem = RemoveItem(_itemMatrix[pos_y][pos_x]);
+        return removedItem;
+    }
+
     protected int InsertCore(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem)
     {
         displacedItem = null;

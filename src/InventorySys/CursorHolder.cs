@@ -1,4 +1,4 @@
-public class Cursor
+public class CursorHolder
 {
     public ItemInstance? CurrentItem { get; private set; }
 

@@ -136,7 +136,7 @@ public class CursorIntegrationJsonTests
 
         var item = db.Items["single"];
         db.Player.Stash.Add(item);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, item));
         Assert.True(cursor.Click(db.Player.Inventory, 0, 0));
@@ -160,7 +160,7 @@ public class CursorIntegrationJsonTests
 
         var item = db.Items["double"];
         db.Player.Stash.Add(item);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, item));
         Assert.True(cursor.Click(db.Player.Inventory, 1, 1));
@@ -184,7 +184,7 @@ public class CursorIntegrationJsonTests
 
         var item = db.Items["single"];
         db.Player.Stash.Add(item);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, item));
         Assert.False(cursor.Click(db.Player.Inventory, 10, 10));
@@ -206,7 +206,7 @@ public class CursorIntegrationJsonTests
 
         db.Player.Stash.Add(single);
         db.Player.Stash.Add(doubleItem);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, single));
         Assert.True(cursor.Click(db.Player.Inventory, 0, 0));
@@ -228,7 +228,7 @@ public class CursorIntegrationJsonTests
         var item = db.Items["single"];
         var gemTable = new GemApplyTable(db.Player, 3, 3, 2, 2);
         db.Player.Stash.Add(item);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, item));
         Assert.True(cursor.Click(gemTable.ItemSlot, 0, 0));
@@ -250,7 +250,7 @@ public class CursorIntegrationJsonTests
         var gem = db.Items["critGem"];
         var gemTable = new GemApplyTable(db.Player, 3, 3, 2, 2);
         db.Player.Stash.Add(gem);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, gem));
         Assert.True(cursor.Click(gemTable.GemSlot, 0, 0));
@@ -270,7 +270,7 @@ public class CursorIntegrationJsonTests
         var gemTable = new GemApplyTable(db.Player, 3, 3, 2, 2);
         db.Player.Stash.Add(item);
         db.Player.Stash.Add(gem);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, item));
         Assert.True(cursor.Click(gemTable.ItemSlot, 0, 0));
@@ -291,7 +291,7 @@ public class CursorIntegrationJsonTests
 
         var item = db.Items["single"];
         db.Player.Stash.Add(item);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, item));
         Assert.True(cursor.Click(db.Player.Inventory, 0, 0));
@@ -392,7 +392,7 @@ public class CursorIntegrationJsonTests
 
         var item = db.Items["single"];
         db.Player.Stash.Add(item);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, item));
         Assert.True(cursor.Click(db.Player.Inventory, 0, 0));
@@ -409,7 +409,7 @@ public class CursorIntegrationJsonTests
 
         var gem = db.Items["critGem"];
         db.Player.Stash.Add(gem);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, gem));
         Assert.False(cursor.Click(db.Player.Inventory, 0, 0));
@@ -427,7 +427,7 @@ public class CursorIntegrationJsonTests
 
         var item = db.Items["tetris"];
         db.Player.Stash.Add(item);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.True(cursor.Click(db.Player.Stash, item));
         Assert.True(cursor.Click(db.Player.Inventory, 1, 1));

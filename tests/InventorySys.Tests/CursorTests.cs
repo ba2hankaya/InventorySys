@@ -8,7 +8,7 @@ public class CursorTests
     {
         var items = createTestItems();
         var inventory = new GridInventory(3, 3);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         inventory.Insert(items[TestItemType.SingleCell], 1, 1, out _);
 
@@ -29,7 +29,7 @@ public class CursorTests
     {
         var items = createTestItems();
         var inventory = new GridInventory(3, 3);
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         inventory.Insert(items[TestItemType.SingleCell], 0, 0, out _);
         Assert.True(cursor.Click(inventory, 0, 0));
@@ -53,7 +53,7 @@ public class CursorTests
     {
         var items = createTestItems();
         var player = new Player();
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         player.Stash.Add(items[TestItemType.SingleCell]);
 
@@ -70,7 +70,7 @@ public class CursorTests
     public void CursorClickWithNullOrMissingStashItemReturnsFalse()
     {
         var player = new Player();
-        var cursor = new Cursor();
+        var cursor = new CursorHolder();
 
         Assert.False(cursor.Click(player.Stash, null!));
         Assert.False(cursor.Click(player.Stash, createTestItems()[TestItemType.SingleCell]));

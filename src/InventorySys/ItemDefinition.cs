@@ -95,6 +95,8 @@ public class ItemDefinition
     public int MaxGemSocketCount { get; set; }
     [JsonConverter(typeof(TwoDimensionalIntArrayConverter))]
     public int[,] Shape {get; set;}
+
+    public string SpritePath {get; set;}
     public ItemDefinition()
     {
         // Every stat starts at zero so new definitions are safe to build before values are assigned.

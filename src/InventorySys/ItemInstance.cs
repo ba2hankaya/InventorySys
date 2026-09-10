@@ -18,8 +18,12 @@ public class ItemInstance
 
     private int[,] _instanceShape;
 
+    public int CurrentPosX {get; private set;} = -1;
+    public int CurrentPosY {get; private set;} = -1;
 
-    private enum Orientation
+    public Orientation CurrentOrientation {get; private set;} = Orientation.Top;
+
+    public enum Orientation
     {
         Left,
         Top, //default
@@ -132,5 +136,12 @@ public class ItemInstance
     public void RotateClockwise()
     {
         _instanceShape = RotateClockwise(_instanceShape);
+        CurrentOrientation = (Orientation)(((int)CurrentOrientation + 1) % 4);
+    }
+
+    public void UpdatePosition(int posX, int posY)
+    {
+        CurrentPosX = posX;
+        CurrentPosY = posY;
     }
 }

@@ -65,7 +65,7 @@ public class GridInventory
                 }
             }
         }
-
+        removedItem?.UpdatePosition(-1, -1);
         return removedItem;
     }
 
@@ -83,6 +83,7 @@ public class GridInventory
         }
 
         ItemInstance? removedItem = RemoveItem(itemAtPosition);
+        removedItem?.UpdatePosition(-1, -1);
         return removedItem;
     }
 
@@ -115,6 +116,7 @@ public class GridInventory
                 {
                     _itemMatrix[coordinate.y][coordinate.x] = instance;
                 }
+                instance.UpdatePosition(pos_x, pos_y);
                 return 0;
 
             case 1:
@@ -122,7 +124,9 @@ public class GridInventory
                 {
                     _itemMatrix[coordinate.y][coordinate.x] = instance;
                 }
+                instance.UpdatePosition(pos_x, pos_y);
                 displacedItem = coinciding.First();
+                displacedItem.UpdatePosition(-1, -1);
                 RemoveItem(displacedItem);
                 return 0;
 

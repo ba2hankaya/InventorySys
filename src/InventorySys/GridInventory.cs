@@ -1,6 +1,6 @@
 public class GridInventory
 {
-    private struct Coordinate
+    public struct Coordinate
     {
         public int x;
         public int y;
@@ -65,7 +65,6 @@ public class GridInventory
                 }
             }
         }
-        removedItem?.UpdatePosition(-1, -1);
         return removedItem;
     }
 
@@ -83,7 +82,6 @@ public class GridInventory
         }
 
         ItemInstance? removedItem = RemoveItem(itemAtPosition);
-        removedItem?.UpdatePosition(-1, -1);
         return removedItem;
     }
 
@@ -126,7 +124,6 @@ public class GridInventory
                 }
                 instance.UpdatePosition(pos_x, pos_y);
                 displacedItem = coinciding.First();
-                displacedItem.UpdatePosition(-1, -1);
                 RemoveItem(displacedItem);
                 return 0;
 
@@ -135,7 +132,7 @@ public class GridInventory
         }
     }
 
-    protected static bool IsItemInBounds(ItemInstance instance, int pos_x, int pos_y, int gridSizeX, int gridSizeY)
+    public static bool IsItemInBounds(ItemInstance instance, int pos_x, int pos_y, int gridSizeX, int gridSizeY)
     {
         int[,] shape = instance.GetShape();
         int shapeRowCount = shape.GetLength(0);
@@ -144,7 +141,7 @@ public class GridInventory
         return (shapeRowCount + pos_y <= gridSizeY) && (shapeColCount + pos_x <= gridSizeX);
     }
 
-    protected List<ItemInstance> GetCoincidingItems(ItemInstance instance, int pos_x, int pos_y)
+    public List<ItemInstance> GetCoincidingItems(ItemInstance instance, int pos_x, int pos_y)
     {
         HashSet<ItemInstance> set = new();
         List<Coordinate> coordinates = GetOverlappingCoordinates(instance, pos_x, pos_y);
@@ -164,7 +161,7 @@ public class GridInventory
         return set.ToList();
     }
 
-    private List<Coordinate> GetOverlappingCoordinates(ItemInstance instance, int pos_x, int pos_y)
+    public List<Coordinate> GetOverlappingCoordinates(ItemInstance instance, int pos_x, int pos_y)
     {
         List<Coordinate> toReturn = new();
         int[,] shape = instance.GetShape();

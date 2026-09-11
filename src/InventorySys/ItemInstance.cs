@@ -18,8 +18,8 @@ public class ItemInstance
 
     private int[,] _instanceShape;
 
-    public int CurrentPosX {get; private set;} = -1;
-    public int CurrentPosY {get; private set;} = -1;
+    public float CurrentPosX {get; private set;} = -1;
+    public float CurrentPosY {get; private set;} = -1;
 
     public Orientation CurrentOrientation {get; private set;} = Orientation.Top;
 
@@ -139,9 +139,11 @@ public class ItemInstance
         CurrentOrientation = (Orientation)(((int)CurrentOrientation + 1) % 4);
     }
 
-    public void UpdatePosition(int posX, int posY)
+    internal void UpdatePosition(int posX, int posY)
     {
-        CurrentPosX = posX;
-        CurrentPosY = posY;
+        int sizeX = _instanceShape.GetLength(1);
+        int sizeY = _instanceShape.GetLength(0);
+        CurrentPosX = (posX + sizeX - 1 + posX) / 2.0f;
+        CurrentPosY = (posY + sizeY - 1 + posY) / 2.0f;
     }
 }

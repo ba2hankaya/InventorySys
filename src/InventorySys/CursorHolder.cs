@@ -69,8 +69,29 @@ public class CursorHolder
                 RelativePosX = 0;
                 RelativePosY = 0;
             }
+            else if (displacedItem is not null)
+            {
+                SetOffsetToFirstOccupiedCellInFirstRow(CurrentItem);
+            }
             return true;
         }
+    }
+
+    private void SetOffsetToFirstOccupiedCellInFirstRow(ItemInstance item)
+    {
+        int[,] shape = item.GetShape();
+        for (int col = 0; col < shape.GetLength(1); col++)
+        {
+            if (shape[0, col] != 0)
+            {
+                RelativePosX = col;
+                RelativePosY = 0;
+                return;
+            }
+        }
+
+        RelativePosX = 0;
+        RelativePosY = 0;
     }
 
     public bool RotateClockwise()

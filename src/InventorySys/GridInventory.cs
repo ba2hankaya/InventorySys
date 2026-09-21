@@ -171,7 +171,7 @@ public class GridInventory
         int shapeRowCount = shape.GetLength(0);
         int shapeColCount = shape.GetLength(1);
 
-        return (shapeRowCount + pos_y <= gridSizeY) && (shapeColCount + pos_x <= gridSizeX);
+        return pos_x >= 0 && pos_y >= 0 && (shapeRowCount + pos_y <= gridSizeY) && (shapeColCount + pos_x <= gridSizeX);
     }
 
     public List<ItemInstance> GetCoincidingItems(ItemInstance instance, int pos_x, int pos_y)

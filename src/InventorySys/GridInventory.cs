@@ -50,6 +50,39 @@ public class GridInventory
         return InsertCore(instance, pos_x, pos_y, out displacedItem);
     }
 
+    public int Insert(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem, int relative_pos_x, int relative_pos_y)
+    {
+        return Insert(instance, pos_x - relative_pos_x, pos_y - relative_pos_y, out displacedItem);
+    }
+
+    public bool TryGetRelativePosition(ItemInstance instance, int pos_x, int pos_y, out Coordinate relativePosition)
+    {
+        relativePosition = default;
+
+        if (instance is null || ReferenceEquals(instance, ItemInstance.EMPTY_SLOT) || pos_x < 0 || pos_x >= SizeX || pos_y < 0 || pos_y >= SizeY ||
+            !ReferenceEquals(_itemMatrix[pos_y][pos_x], instance))
+        {
+            return false;
+        }
+
+        int left = SizeX;
+        int top = SizeY;
+        for (int row = 0; row < SizeY; row++)
+        {
+            for (int col = 0; col < SizeX; col++)
+            {
+                if (ReferenceEquals(_itemMatrix[row][col], instance))
+                {
+                    left = Math.Min(left, col);
+                    top = Math.Min(top, row);
+                }
+            }
+        }
+
+        relativePosition = new Coordinate { x = pos_x - left, y = pos_y - top };
+        return true;
+    }
+
     public virtual ItemInstance? RemoveItem(ItemInstance instance)
     {
         ItemInstance? removedItem = null;
@@ -92,7 +125,7 @@ public class GridInventory
         int shapeRowCount = shape.GetLength(0);
         int shapeColCount = shape.GetLength(1);
 
-        if (shapeRowCount + pos_y > _itemMatrix.Count || shapeColCount + pos_x > _itemMatrix[0].Count)
+        if (pos_x < 0 || pos_y < 0 || shapeRowCount + pos_y > _itemMatrix.Count || shapeColCount + pos_x > _itemMatrix[0].Count)
         {
             return -1;
         }

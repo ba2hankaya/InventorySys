@@ -139,6 +139,15 @@ public class ItemInstance
         CurrentOrientation = (Orientation)(((int)CurrentOrientation + 1) % 4);
     }
 
+    public void RotateClockwise(ref int relativePosX, ref int relativePosY)
+    {
+        int rowCount = _instanceShape.GetLength(0);
+        int previousPosX = relativePosX;
+        relativePosX = rowCount - 1 - relativePosY;
+        relativePosY = previousPosX;
+        RotateClockwise();
+    }
+
     internal void UpdatePosition(int posX, int posY)
     {
         int sizeX = _instanceShape.GetLength(1);

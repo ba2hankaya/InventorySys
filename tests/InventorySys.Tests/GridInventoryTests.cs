@@ -7,7 +7,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(3, 3);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
         int result = inventory.Insert(testItems[TestItemType.SingleCell], 1, 1, out displacedItem);
 
         Assert.Equal(0, result);
@@ -26,7 +26,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(4, 4);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
         int result = inventory.Insert(testItems[TestItemType.WeirdShape], 0, 1, out displacedItem);
 
         Assert.Equal(0, result);
@@ -46,7 +46,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(4, 5);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
         int result = inventory.Insert(testItems[TestItemType.WeirdShape], 0, 2, out displacedItem);
 
         Assert.Equal(0, result);
@@ -112,7 +112,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(4, 4);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
         int result = inventory.Insert(testItems[TestItemType.WeirdShape], 0, 1, out displacedItem);
 
         Assert.Equal(0, result);
@@ -125,7 +125,7 @@ public class GridInventoryTests
             { 1, testItems[TestItemType.WeirdShape] }
         }));
         Assert.Null(displacedItem);
-        ItemInstance? removedItem = inventory.RemoveItem(testItems[TestItemType.WeirdShape]);
+        IItem? removedItem = inventory.RemoveItem(testItems[TestItemType.WeirdShape]);
         Assert.True(ReferenceEquals(removedItem, testItems[TestItemType.WeirdShape]));
         Assert.True(MatchesLayout(inventory, new List<List<int>> {
             new List<int> { 0, 0, 0, 0 },
@@ -140,7 +140,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(4, 4);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
         int result = inventory.Insert(testItems[TestItemType.WeirdShape], 0, 1, out displacedItem);
 
         Assert.Equal(0, result);
@@ -174,7 +174,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(4, 4);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
         int result = inventory.Insert(testItems[TestItemType.WeirdShape], 1, 1, out displacedItem);
 
         Assert.Equal(-1, result);
@@ -193,7 +193,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(4, 4);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
         int result = inventory.Insert(testItems[TestItemType.WeirdShape], 0, 1, out displacedItem);
 
         Assert.Equal(0, result);
@@ -226,7 +226,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(4, 4);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
         int result = inventory.Insert(testItems[TestItemType.WeirdShape], 0, 1, out displacedItem);
 
         Assert.Equal(0, result);
@@ -273,7 +273,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(3, 3);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
 
         testItems[TestItemType.Tetris].RotateClockwise();
 
@@ -295,7 +295,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(4, 3);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
 
         ItemInstance firstItem = testItems[TestItemType.DoubleCell];
         firstItem.RotateClockwise();
@@ -332,7 +332,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(4, 2);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
 
         ItemInstance firstItem = testItems[TestItemType.DoubleCell];
         firstItem.RotateClockwise();
@@ -370,7 +370,7 @@ public class GridInventoryTests
     {
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(6, 3);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
 
         ItemInstance firstItem = testItems[TestItemType.DoubleCell];
         firstItem.RotateClockwise();
@@ -434,7 +434,7 @@ public class GridInventoryTests
         GridInventory inventory = new(2, 2);
         inventory.AddColumn();
 
-        int result = inventory.Insert(testItems[TestItemType.SingleCell], 2, 0, out ItemInstance? displacedItem);
+        int result = inventory.Insert(testItems[TestItemType.SingleCell], 2, 0, out IItem? displacedItem);
 
         Assert.Equal(0, result);
         Assert.Null(displacedItem);
@@ -453,7 +453,7 @@ public class GridInventoryTests
         GridInventory inventory = new(2, 2);
         inventory.AddRow();
 
-        int result = inventory.Insert(testItems[TestItemType.SingleCell], 0, 2, out ItemInstance? displacedItem);
+        int result = inventory.Insert(testItems[TestItemType.SingleCell], 0, 2, out IItem? displacedItem);
 
         Assert.Equal(0, result);
         Assert.Null(displacedItem);
@@ -473,7 +473,7 @@ public class GridInventoryTests
         GridInventory inventory = new(4, 4);
 
         inventory.Insert(testItems[TestItemType.SingleCell], 1, 1, out _);
-        ItemInstance? removedItem = inventory.RemoveItemAt(1, 1);
+        IItem? removedItem = inventory.RemoveItemAt(1, 1);
 
         Assert.True(ReferenceEquals(removedItem, testItems[TestItemType.SingleCell]));
         Assert.True(MatchesLayout(inventory, new List<List<int>> {
@@ -500,7 +500,7 @@ public class GridInventoryTests
         
         Dictionary<TestItemType, ItemInstance> testItems = createTestItems();
         GridInventory inventory = new(4, 4);
-        ItemInstance? displacedItem = null;
+        IItem? displacedItem = null;
         int result = inventory.Insert(testItems[TestItemType.WeirdShape], 0, 1, out displacedItem);
 
         Assert.Equal(0, result);

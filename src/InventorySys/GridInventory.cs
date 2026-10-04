@@ -6,15 +6,15 @@ public class GridInventory
         public int y;
     }
 
-    protected List<List<ItemInstance>> _itemMatrix;
-    public IReadOnlyList<IReadOnlyList<ItemInstance>> ItemMatrix => _itemMatrix;
+    protected List<List<IItem>> _itemMatrix;
+    public IReadOnlyList<IReadOnlyList<IItem>> ItemMatrix => _itemMatrix;
 
     public int SizeX { get; private set; }
     public int SizeY {get; private set;} 
 
     public GridInventory(int size_x, int size_y)
     {
-        _itemMatrix = new List<List<ItemInstance>>(size_y);
+        _itemMatrix = new List<List<IItem>>(size_y);
         for (int i = 0; i < size_y; i++)
         {
             _itemMatrix.Add([.. Enumerable.Repeat(ItemInstance.EMPTY_SLOT, size_x)]);
@@ -38,7 +38,7 @@ public class GridInventory
         SizeX++;
     }
 
-    public virtual int Insert(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem)
+    public virtual int Insert(IItem instance, int pos_x, int pos_y, out IItem? displacedItem)
     {
         displacedItem = null;
 
@@ -50,12 +50,12 @@ public class GridInventory
         return InsertCore(instance, pos_x, pos_y, out displacedItem);
     }
 
-    public int Insert(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem, int relative_pos_x, int relative_pos_y)
+    public int Insert(IItem instance, int pos_x, int pos_y, out IItem? displacedItem, int relative_pos_x, int relative_pos_y)
     {
         return Insert(instance, pos_x - relative_pos_x, pos_y - relative_pos_y, out displacedItem);
     }
 
-    public bool TryGetRelativePosition(ItemInstance instance, int pos_x, int pos_y, out Coordinate relativePosition)
+    public bool TryGetRelativePosition(IItem instance, int pos_x, int pos_y, out Coordinate relativePosition)
     {
         relativePosition = default;
 
@@ -83,9 +83,9 @@ public class GridInventory
         return true;
     }
 
-    public virtual ItemInstance? RemoveItem(ItemInstance instance)
+    public virtual IItem? RemoveItem(IItem instance)
     {
-        ItemInstance? removedItem = null;
+        IItem? removedItem = null;
 
         for (int row = 0; row < _itemMatrix.Count; row++)
         {
@@ -101,24 +101,24 @@ public class GridInventory
         return removedItem;
     }
 
-    public virtual ItemInstance? RemoveItemAt(int pos_x, int pos_y)
+    public virtual IItem? RemoveItemAt(int pos_x, int pos_y)
     {
         if (pos_x < 0 || pos_x >= SizeX || pos_y < 0 || pos_y >= SizeY)
         {
             return null;
         }
 
-        ItemInstance itemAtPosition = _itemMatrix[pos_y][pos_x];
+        IItem itemAtPosition = _itemMatrix[pos_y][pos_x];
         if (ReferenceEquals(itemAtPosition, ItemInstance.EMPTY_SLOT))
         {
             return null;
         }
 
-        ItemInstance? removedItem = RemoveItem(itemAtPosition);
+        IItem? removedItem = RemoveItem(itemAtPosition);
         return removedItem;
     }
 
-    protected int InsertCore(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem)
+    protected int InsertCore(IItem instance, int pos_x, int pos_y, out IItem? displacedItem)
     {
         displacedItem = null;
         int[,] shape = instance.GetShape();
@@ -135,7 +135,7 @@ public class GridInventory
             return -1;
         }
 
-        List<ItemInstance> coinciding = GetCoincidingItems(instance, pos_x, pos_y);
+        List<IItem> coinciding = GetCoincidingItems(instance, pos_x, pos_y);
         int count = coinciding.Count;
 
         List<Coordinate> coordinates = GetOverlappingCoordinates(instance, pos_x, pos_y);
@@ -165,7 +165,7 @@ public class GridInventory
         }
     }
 
-    public static bool IsItemInBounds(ItemInstance instance, int pos_x, int pos_y, int gridSizeX, int gridSizeY)
+    public static bool IsItemInBounds(IItem instance, int pos_x, int pos_y, int gridSizeX, int gridSizeY)
     {
         int[,] shape = instance.GetShape();
         int shapeRowCount = shape.GetLength(0);
@@ -174,14 +174,14 @@ public class GridInventory
         return pos_x >= 0 && pos_y >= 0 && (shapeRowCount + pos_y <= gridSizeY) && (shapeColCount + pos_x <= gridSizeX);
     }
 
-    public List<ItemInstance> GetCoincidingItems(ItemInstance instance, int pos_x, int pos_y)
+    public List<IItem> GetCoincidingItems(IItem instance, int pos_x, int pos_y)
     {
-        HashSet<ItemInstance> set = new();
+        HashSet<IItem> set = new();
         List<Coordinate> coordinates = GetOverlappingCoordinates(instance, pos_x, pos_y);
 
         foreach (Coordinate coordinate in coordinates)
         {
-            ItemInstance instanceAtCurrentPos = _itemMatrix[coordinate.y][coordinate.x];
+            IItem instanceAtCurrentPos = _itemMatrix[coordinate.y][coordinate.x];
             if (instanceAtCurrentPos != ItemInstance.EMPTY_SLOT)
             {
                 if (!set.Contains(instanceAtCurrentPos))
@@ -194,7 +194,7 @@ public class GridInventory
         return set.ToList();
     }
 
-    public List<Coordinate> GetOverlappingCoordinates(ItemInstance instance, int pos_x, int pos_y)
+    public List<Coordinate> GetOverlappingCoordinates(IItem instance, int pos_x, int pos_y)
     {
         List<Coordinate> toReturn = new();
         int[,] shape = instance.GetShape();
@@ -213,5 +213,30 @@ public class GridInventory
         }
 
         return toReturn;
+    }
+
+    public bool InsertAtFirstAvailablePosition(IItem instance)
+    {
+        for (int y = 0; y < SizeY; y++)
+        {
+            for (int x = 0; x < SizeX; x++)
+            {
+                if(_itemMatrix[y][x] == ItemInstance.EMPTY_SLOT)
+                {
+                    if(!IsItemInBounds(instance, x, y, SizeX, SizeY))
+                    {
+                        continue;
+                    }
+                    var coincidingItems = GetCoincidingItems(instance, x, y);
+                    int count = coincidingItems.Count;
+                    if (count == 0)
+                    {
+                        Insert(instance, x, y, out _);
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }

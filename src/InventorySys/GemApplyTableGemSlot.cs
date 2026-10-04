@@ -4,7 +4,7 @@ public class GemApplyTableGemSlot : GridInventory
     {
     }
 
-    public override int Insert(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem)
+    public override int Insert(IItem instance, int pos_x, int pos_y, out IItem? displacedItem)
     {
         if (instance is null)
         {
@@ -28,7 +28,7 @@ public class GemApplyTableGemSlot : GridInventory
             }
         }
 
-        List<ItemInstance> coincidingItems = GetCoincidingItems(instance, pos_x, pos_y);
+        List<IItem> coincidingItems = GetCoincidingItems(instance, pos_x, pos_y);
         int count = coincidingItems.Count;
 
         //if there is a gem, displace it, if there is no gem, insert it; otherwise fail (there is a gem but another gem is being inserted alongside it)

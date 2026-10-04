@@ -1,5 +1,5 @@
 // ItemInstance represents a concrete item placed in the world or inventory, including any temporary modifiers.
-public class ItemInstance
+public class ItemInstance : IItem
 {
     // The empty slot is a shared singleton instance so comparisons can be made by reference without allocating many placeholders.
     public static readonly ItemInstance EMPTY_SLOT = new ItemInstance(new ItemDefinition());
@@ -12,8 +12,8 @@ public class ItemInstance
     private Dictionary<StatType, float> _bonusStats = new();
     public IReadOnlyDictionary<StatType, float> BonusStats => _bonusStats; 
     // Socketed gems contribute their own base stats to the item while they are attached.
-    private List<ItemInstance> _socketedGems { get; } = new();
-    public IReadOnlyList<ItemInstance> SocketedGems => _socketedGems;
+    private List<IItem> _socketedGems { get; } = new();
+    public IReadOnlyList<IItem> SocketedGems => _socketedGems;
     public string DisplayName => string.IsNullOrEmpty(Prefix) ? ItemDefinition.Name : $"{Prefix} {ItemDefinition.Name}";
 
     private int[,] _instanceShape;
@@ -89,7 +89,7 @@ public class ItemInstance
         return _instanceShape;
     }
 
-    public void SocketGem(ItemInstance gem)
+    public void SocketGem(IItem gem)
     {
         // Only allow gems to be socketed if the item has available sockets.
         if (SocketedGems.Count < ItemDefinition.MaxGemSocketCount)
@@ -103,7 +103,7 @@ public class ItemInstance
         }
     }
 
-    public void RemoveSocketedGem(ItemInstance gem)
+    public void RemoveSocketedGem(IItem gem)
     {
         _socketedGems.Remove(gem);
         foreach (StatType stat in Enum.GetValues(typeof(StatType)))
@@ -148,7 +148,7 @@ public class ItemInstance
         RotateClockwise();
     }
 
-    internal void UpdatePosition(int posX, int posY)
+    public void UpdatePosition(int posX, int posY)
     {
         int sizeX = _instanceShape.GetLength(1);
         int sizeY = _instanceShape.GetLength(0);

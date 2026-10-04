@@ -1,10 +1,10 @@
 public class CursorHolder
 {
-    public ItemInstance? CurrentItem { get; private set; }
+    public IItem? CurrentItem { get; private set; }
     public int RelativePosX { get; private set; }
     public int RelativePosY { get; private set; }
 
-    public bool Click(Stash stash, ItemInstance item)
+    public bool Click(Stash stash, IItem item)
     {
         if (stash is null || item is null) 
         {
@@ -44,7 +44,7 @@ public class CursorHolder
                 return false;
             }
 
-            ItemInstance itemAtPosition = inventory.ItemMatrix[pos_y][pos_x];
+            IItem itemAtPosition = inventory.ItemMatrix[pos_y][pos_x];
             if (!inventory.TryGetRelativePosition(itemAtPosition, pos_x, pos_y, out GridInventory.Coordinate relativePosition))
             {
                 return false;
@@ -57,7 +57,7 @@ public class CursorHolder
         }
         else
         {
-            int result = inventory.Insert(CurrentItem, pos_x, pos_y, out ItemInstance? displacedItem, RelativePosX, RelativePosY);
+            int result = inventory.Insert(CurrentItem, pos_x, pos_y, out IItem? displacedItem, RelativePosX, RelativePosY);
             if (result != 0 && result != 1)
             {
                 return false;
@@ -77,7 +77,7 @@ public class CursorHolder
         }
     }
 
-    private void SetOffsetToFirstOccupiedCellInFirstRow(ItemInstance item)
+    private void SetOffsetToFirstOccupiedCellInFirstRow(IItem item)
     {
         int[,] shape = item.GetShape();
         for (int col = 0; col < shape.GetLength(1); col++)

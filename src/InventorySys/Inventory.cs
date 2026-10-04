@@ -8,7 +8,7 @@ public class Inventory : GridInventory
         _player = player;
     }
 
-    public override int Insert(ItemInstance instance, int pos_x, int pos_y, out ItemInstance? displacedItem)
+    public override int Insert(IItem instance, int pos_x, int pos_y, out IItem? displacedItem)
     {
         if (instance is null || instance.ItemDefinition.ItemType == ItemType.GEM)
         {
@@ -27,7 +27,7 @@ public class Inventory : GridInventory
         return result;
     }
 
-    private void SubscribeToItemStatsChanged(ItemInstance instance)
+    private void SubscribeToItemStatsChanged(IItem instance)
     {
         if (instance is null)
         {
@@ -37,7 +37,7 @@ public class Inventory : GridInventory
         instance.OnStatsChanged += RecalculatePlayerStats;
     }
 
-    private void UnsubscribeFromItemStatsChanged(ItemInstance instance)
+    private void UnsubscribeFromItemStatsChanged(IItem instance)
     {
         if (instance is null)
         {
@@ -47,9 +47,9 @@ public class Inventory : GridInventory
         instance.OnStatsChanged -= RecalculatePlayerStats;
     }
 
-    public override ItemInstance? RemoveItem(ItemInstance instance)
+    public override IItem? RemoveItem(IItem instance)
     {
-        ItemInstance? removed = base.RemoveItem(instance);
+        IItem? removed = base.RemoveItem(instance);
         if (removed is not null)
         {
             UnsubscribeFromItemStatsChanged(instance);
@@ -59,7 +59,7 @@ public class Inventory : GridInventory
         return removed;
     }
 
-    public bool MoveItemToStash(ItemInstance instance, Stash stash)
+    public bool MoveItemToStash(IItem instance, Stash stash)
     {
         // Moving an item to the stash removes it from the active equipment layout and stores it away safely.
         if (stash is null || instance is null)
@@ -67,7 +67,7 @@ public class Inventory : GridInventory
             return false;
         }
 
-        ItemInstance? removed = RemoveItem(instance);
+        IItem? removed = RemoveItem(instance);
         if (removed is null)
         {
             return false;
@@ -88,7 +88,7 @@ public class Inventory : GridInventory
 
         _player.ResetStats();
 
-        HashSet<ItemInstance> processedItems = new();
+        HashSet<IItem> processedItems = new();
 
         foreach (var row in _itemMatrix)
         {
@@ -105,34 +105,6 @@ public class Inventory : GridInventory
                 }
             }
         }
-    }
-
-    public bool InsertAtFirstAvailablePosition(ItemInstance instance)
-    {
-        for (int y = 0; y < SizeY; y++)
-        {
-            for (int x = 0; x < SizeX; x++)
-            {
-                if(_itemMatrix[y][x] == ItemInstance.EMPTY_SLOT)
-                {
-                    if(!IsItemInBounds(instance, x, y, SizeX, SizeY))
-                    {
-                        continue;
-                    }
-                    var coincidingItems = GetCoincidingItems(instance, x, y);
-                    int count = coincidingItems.Count;
-                    if (count == 0)
-                    {
-                        Insert(instance, x, y, out _);
-                        return true;
-                    }
-                }
-            }
-        }
-
-        //TODO: When items become rotatable, check for available space in rotated orientation as well.
-
-        return false;
     }
 
 }

@@ -143,7 +143,7 @@ public static class TestsHelper
         return itemPresent;
     }
 
-    public static void AssertItemStats(ItemInstance item, params (StatType stat, float expectedValue)[] expectedStats)
+    public static void AssertItemStats(IItem item, params (StatType stat, float expectedValue)[] expectedStats)
     {
         var actualStats = item.GetStats();
 
@@ -193,7 +193,7 @@ public static class TestsHelper
             for (int col = 0; col < expectedLayout[row].Count; col++)
             {
                 int expectedToken = expectedLayout[row][col];
-                ItemInstance actualItem = inventory.ItemMatrix[row][col];
+                IItem actualItem = inventory.ItemMatrix[row][col];
 
                 if (expectedToken == 0)
                 {

@@ -1,15 +1,15 @@
 // Stash stores items that belong to the player but are not currently equipped in the inventory.
 public class Stash
 {
-    private readonly List<ItemInstance> _items = new();
+    private readonly List<IItem> _items = new();
 
-    public IReadOnlyList<ItemInstance> Items => _items;
+    public IReadOnlyList<IItem> Items => _items;
 
     internal Stash()
     {
     }
 
-    public void Add(ItemInstance item)
+    public void Add(IItem item)
     {
         // Avoid storing the same instance twice and ignore null references.
         if (item is null || _items.Contains(item))
@@ -20,18 +20,18 @@ public class Stash
         _items.Add(item);
     }
 
-    public bool Remove(ItemInstance item)
+    public bool Remove(IItem item)
     {
         // Removing returns true only when the item was actually present in the stash.
         return _items.Remove(item);
     }
 
-    public bool Contains(ItemInstance item)
+    public bool Contains(IItem item)
     {
         return _items.Contains(item);
     }
 
-    public bool SendItemToInventory(ItemInstance item, Inventory inventory)
+    public bool SendItemToInventory(IItem item, Inventory inventory)
     {
         if (item is null || !Contains(item))
         {

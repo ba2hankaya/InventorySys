@@ -10,14 +10,14 @@ public class Player
     public Stash Stash { get; private set;} = new();
     public Inventory Inventory {get; private set;} 
 
-    public Player()
+    public Player(int InventorySizeX = DEFAULT_INVENTORY_SIZE_X, int InventorySizeY = DEFAULT_INVENTORY_SIZE_Y)
     {
         // Start with a neutral stat sheet so all values are explicitly initialized.
         foreach (StatType stat in Enum.GetValues(typeof(StatType)))
         {
             _stats[stat] = 0f;
         }
-        Inventory = new Inventory(DEFAULT_INVENTORY_SIZE_X, DEFAULT_INVENTORY_SIZE_Y, this);
+        Inventory = new Inventory(InventorySizeX, InventorySizeY, this);
     }
 
     public void ChangeStatTo(StatType stat, float value)

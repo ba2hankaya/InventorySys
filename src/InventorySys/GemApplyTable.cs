@@ -13,7 +13,7 @@ public class GemApplyTable
 
     public bool ApplyGem()
     {
-        List<ItemInstance> placedItems = ItemSlot.ItemMatrix
+        List<IItem> placedItems = ItemSlot.ItemMatrix
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
@@ -27,7 +27,7 @@ public class GemApplyTable
             return false;
         }
 
-        List<ItemInstance> placedGems = GemSlot.ItemMatrix
+        List<IItem> placedGems = GemSlot.ItemMatrix
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
@@ -41,8 +41,8 @@ public class GemApplyTable
             return false;
         }
 
-        ItemInstance item = placedItems.First();
-        ItemInstance gem = placedGems.First();
+        IItem item = placedItems.First();
+        IItem gem = placedGems.First();
         if (item.SocketedGems.Count >= item.ItemDefinition.MaxGemSocketCount)
         {
             return false;
@@ -57,13 +57,13 @@ public class GemApplyTable
     public void Close()
     {
         // Collect placed items and gems
-        List<ItemInstance> placedItems = ItemSlot.ItemMatrix
+        List<IItem> placedItems = ItemSlot.ItemMatrix
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
             .ToList();
 
-        List<ItemInstance> placedGems = GemSlot.ItemMatrix
+        List<IItem> placedGems = GemSlot.ItemMatrix
             .SelectMany(row => row)
             .Where(item => !ReferenceEquals(item, ItemInstance.EMPTY_SLOT))
             .Distinct()
